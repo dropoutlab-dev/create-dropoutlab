@@ -17,5 +17,5 @@ await writeFile(join(OUT, 'css/main.css'), (await inline('css/main.css')).replac
 await cp('js', join(OUT, 'js'), { recursive: true });
 for (const f of ['index.html', 'config.js', 'robots.txt', 'sitemap.xml', 'llms.txt']) await cp(f, join(OUT, f));
 if (process.argv.includes('--dashboard')) await cp('dashboard.html', join(OUT, 'dashboard.html'));
-if ((await readdir('.')).includes('public')) await cp('public', OUT, { recursive: true });
+if ((await readdir('.')).includes('assets')) await cp('assets', join(OUT, 'assets'), { recursive: true });
 console.log(`✔ built → ${OUT}/  (preview: npm run preview)`);

@@ -3,7 +3,7 @@
 import http from 'node:http';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { watch } from 'node:fs';
-import { join, extname, normalize, resolve } from 'node:path';
+import { join, extname, normalize, resolve, sep } from 'node:path';
 import { exec } from 'node:child_process';
 import { sync } from './sync.mjs';
 
@@ -17,7 +17,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.woff2': 'font/woff2' };
 const clients = new Set();
-const RELOAD = '<script>new EventSource("/__starter/events").onmessage=function(){location.reload()}</script>';
+const RELOAD = '<script>new EventSource("/__dropoutlab/events").onmessage=function(){location.reload()}</script>';
 
 /* config object → config.js source (plain data, unquoted keys) */
 const serialize = (cfg) => `/** config.js — written by dashboard.html. Edit freely; see README. */\nexport default ${JSON.stringify(cfg, null, 2).replace(/^(\s*)"([A-Za-z_$][\w$]*)":/gm, '$1$2:')};\n`;
@@ -28,12 +28,12 @@ const json = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'appli
 async function save(req, res) {
   /* CSRF + DNS-rebinding guard: localhost host, custom header (forces CORS preflight), same origin */
   const origin = req.headers.origin;
-  if (!localHost(req.headers.host) || req.headers['x-starter-dev'] !== '1' || (origin && new URL(origin).host !== req.headers.host)) return json(res, 403, { error: 'forbidden' });
+  if (!localHost(req.headers.host) || req.headers['x-dropoutlab-dev'] !== '1' || (origin && new URL(origin).host !== req.headers.host)) return json(res, 403, { error: 'forbidden' });
   let size = 0; const chunks = [];
   for await (const ch of req) { size += ch.length; if (size > 2e6) return json(res, 413, { error: 'too large' }); chunks.push(ch); }
   try {
     const cfg = JSON.parse(Buffer.concat(chunks));
-    if (!cfg?.site || !cfg?.hero) throw new Error('not a starter config');
+    if (!cfg?.site || !cfg?.hero) throw new Error('not a dropoutlab config');
     await writeFile(join(ROOT, 'config.js'), serialize(cfg));
     await sync(ROOT);
     json(res, 200, { ok: true });
@@ -43,16 +43,16 @@ async function save(req, res) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
-    if (url.pathname === '/__starter/events') {
+    if (url.pathname === '/__dropoutlab/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       res.write('\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;
     }
-    if (url.pathname === '/__starter/ping') return json(res, 200, { ok: true, save: DEV });
-    if (url.pathname === '/__starter/save' && req.method === 'POST' && DEV) return save(req, res);
+    if (url.pathname === '/__dropoutlab/ping') return json(res, 200, { ok: true, save: DEV });
+    if (url.pathname === '/__dropoutlab/save' && req.method === 'POST' && DEV) return save(req, res);
 
     let p = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
     let file = join(ROOT, p);
-    if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end('Forbidden'); }
+    if (file !== ROOT && !file.startsWith(ROOT + sep)) { res.writeHead(403); return res.end('Forbidden'); }
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, 'index.html');
     let body = await readFile(file);
     const type = MIME[extname(file)] || 'application/octet-stream';

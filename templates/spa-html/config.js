@@ -9,7 +9,7 @@
  * The dashboard rewrites this file as plain data (comments are not preserved).
  */
 
-// <starter:project> — filled by create-dropoutlab; safe to edit
+// <dropoutlab:project> — filled by create-dropoutlab; safe to edit
 const project = {
   name: 'my-project',
   tagline: 'Build something people love',
@@ -24,7 +24,7 @@ const project = {
   accent: '#7c5cff',
   year: 2026,
 };
-// </starter:project>
+// </dropoutlab:project>
 
 /* tiny colour helpers → accent drives the whole palette */
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.replace('#', '').slice(i - 1, i + 1), 16));

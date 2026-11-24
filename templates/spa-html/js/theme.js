@@ -1,7 +1,7 @@
 /* light/dark toggle · localStorage · <meta theme-color>. Key + default mode come from config.theme. */
 export function initTheme({ config, signal }) {
   const root = document.documentElement;
-  const key = config.theme?.storageKey || 'starter-theme';
+  const key = config.theme?.storageKey || 'dropoutlab-theme';
   const colors = config.site?.themeColor || { light: '#fafafa', dark: '#08080c' };
   const btn = document.getElementById('themeToggle');
   const mq = matchMedia('(prefers-color-scheme: dark)');

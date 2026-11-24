@@ -64,8 +64,8 @@ function bindHead(c) {
 }
 
 function bindCustom(c, runJs) {
-  let st = document.getElementById('starter-custom-css');
-  if (!st) { st = document.createElement('style'); st.id = 'starter-custom-css'; document.head.append(st); }
+  let st = document.getElementById('dropoutlab-custom-css');
+  if (!st) { st = document.createElement('style'); st.id = 'dropoutlab-custom-css'; document.head.append(st); }
   st.textContent = c.custom?.css || '';
   const js = c.custom?.js || '';
   if (runJs && js && js !== lastJs) {
@@ -80,7 +80,7 @@ export function applyConfig(c, { runJs = true } = {}) {
   const ctx = { config: c, signal: ctl.signal, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
 
   bindHead(c);
-  document.getElementById('starter-tokens').textContent = tokensCss(c.theme);
+  document.getElementById('dropoutlab-tokens').textContent = tokensCss(c.theme);
   bindSlots(c);
   bindData(c);
   bindCustom(c, runJs);
@@ -93,8 +93,8 @@ export function boot(config) {
   applyConfig(config);
   /* dashboard live-preview bridge (same-origin only) */
   addEventListener('message', (e) => {
-    if (e.origin !== location.origin || e.data?.type !== 'starter:config') return;
+    if (e.origin !== location.origin || e.data?.type !== 'dropoutlab:config') return;
     applyConfig(e.data.config, { runJs: !!e.data.runJs });
   });
-  if (parent !== window) parent.postMessage({ type: 'starter:ready' }, location.origin);
+  if (parent !== window) parent.postMessage({ type: 'dropoutlab:ready' }, location.origin);
 }

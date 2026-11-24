@@ -24,7 +24,6 @@
     "landing-page",
     "spa"
   ],
-  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/<owner>/create-dropoutlab.git"

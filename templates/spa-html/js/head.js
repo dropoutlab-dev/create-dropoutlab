@@ -24,7 +24,7 @@ export function headHtml(c) {
     `<link rel="preconnect" href="https://fonts.googleapis.com">`,
     `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
     `<link href="${esc(t.googleFontsUrl)}" rel="stylesheet">`] : [];
-  const boot = `(function(){try{var k=${JSON.stringify(t.storageKey || 'starter-theme')},d=${JSON.stringify(t.defaultMode || 'system')},s=localStorage.getItem(k),m=s||d,dark=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',dark?'dark':'light')}catch(e){}})();`;
+  const boot = `(function(){try{var k=${JSON.stringify(t.storageKey || 'dropoutlab-theme')},d=${JSON.stringify(t.defaultMode || 'system')},s=localStorage.getItem(k),m=s||d,dark=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',dark?'dark':'light')}catch(e){}})();`;
   return [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(s.description)}">`,
@@ -43,6 +43,6 @@ export function headHtml(c) {
     ...fonts,
     `<script>${boot}</script>`,
     s.jsonLd !== false && `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
-    `<style id="starter-tokens">${tokensCss(t)}</style>`,
+    `<style id="dropoutlab-tokens">${tokensCss(t)}</style>`,
   ].filter(Boolean).join('\n    ');
 }

@@ -19,7 +19,7 @@ export function detectPM() {
 /** answers → the `const project = {…}` block in config.js */
 function projectBlock(a) {
   const q = JSON.stringify;
-  return `// <starter:project> — filled by create-dropoutlab; safe to edit
+  return `// <dropoutlab:project> — filled by create-dropoutlab; safe to edit
 const project = {
   name: ${q(a.name)},
   tagline: ${q(a.tagline)},
@@ -34,7 +34,7 @@ const project = {
   accent: ${q(a.accent)},
   year: ${new Date().getFullYear()},
 };
-// </starter:project>`;
+// </dropoutlab:project>`;
 }
 
 export async function scaffold({ template, dir, answers }) {
@@ -51,8 +51,8 @@ export async function scaffold({ template, dir, answers }) {
 
   const cf = join(dir, 'config.js');
   const cfg = await readFile(cf, 'utf8');
-  const re = /\/\/ <starter:project>[^\n]*\n[\s\S]*?\/\/ <\/starter:project>/;
-  if (!re.test(cfg)) throw new Error('config.js: <starter:project> markers missing');
+  const re = /\/\/ <dropoutlab:project>[^\n]*\n[\s\S]*?\/\/ <\/dropoutlab:project>/;
+  if (!re.test(cfg)) throw new Error('config.js: <dropoutlab:project> markers missing');
   await writeFile(cf, cfg.replace(re, () => projectBlock(answers)));
 
   const { sync } = await import(pathToFileURL(join(dir, 'scripts/sync.mjs')).href);

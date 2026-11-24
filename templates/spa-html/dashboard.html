@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Starter dashboard</title>
+<title>DropOutLab dashboard</title>
 <link rel="stylesheet" href="./css/tokens.css">
 <link rel="stylesheet" href="./css/base.css">
 <style id="dash-tokens"></style>
@@ -78,7 +78,7 @@ pre.src { font-family: var(--mono); font-size: 11.5px; background: var(--code-bg
 </head>
 <body>
 <header class="bar">
-  <h1><span class="mark"></span>Starter dashboard</h1>
+  <h1><span class="mark"></span>DropOutLab dashboard</h1>
   <span class="badge" id="conn">checking…</span><span class="badge" id="dirty" hidden>unsaved</span>
   <span class="grow"></span>
   <span class="seg" id="devices"><button data-w="100%" aria-pressed="true">Desktop</button><button data-w="820px" aria-pressed="false">Tablet</button><button data-w="390px" aria-pressed="false">Mobile</button></span>
@@ -107,7 +107,7 @@ const getAt = (o, p) => p.reduce((a, k) => a?.[k], o);
 let saved = clone(saved0), draft = clone(saved0), tab = 'site', dev = false;
 const hist = [JSON.stringify(draft)]; let hi = 0;
 const openSet = new Set(['sections.0']);
-const DRAFT_KEY = 'starter-dashboard-draft';
+const DRAFT_KEY = 'dropoutlab-draft';
 
 /* ───────── tiny DOM helper ───────── */
 function h(tag, props = {}, ...kids) {
@@ -332,9 +332,9 @@ let ready = false;
 function preview(runJs = false) {
   if (!ready) return;
   clearTimeout(preview.t);
-  preview.t = setTimeout(() => frame.contentWindow.postMessage({ type: 'starter:config', config: draft, runJs }, location.origin), runJs ? 0 : 60);
+  preview.t = setTimeout(() => frame.contentWindow.postMessage({ type: 'dropoutlab:config', config: draft, runJs }, location.origin), runJs ? 0 : 60);
 }
-addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'starter:ready') { ready = true; preview(); } });
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'dropoutlab:ready') { ready = true; preview(); } });
 frame.addEventListener('load', () => { ready = true; preview(); });
 $('#devices').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -351,7 +351,7 @@ function download() {
 async function save() {
   if (!dev) return download();
   try {
-    const r = await fetch('/__starter/save', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Starter-Dev': '1' }, body: JSON.stringify(draft) });
+    const r = await fetch('/__dropoutlab/save', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dropoutlab-Dev': '1' }, body: JSON.stringify(draft) });
     if (!r.ok) throw new Error((await r.json()).error);
     saved = clone(draft); try { localStorage.removeItem(DRAFT_KEY); } catch {}
     syncBar(); toast('Saved config.js · head, robots, sitemap synced');
@@ -371,7 +371,7 @@ addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.r
 /* ───────── boot ───────── */
 (async () => {
   document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  try { const r = await (await fetch('/__starter/ping')).json(); dev = !!r.save; } catch {}
+  try { const r = await (await fetch('/__dropoutlab/ping')).json(); dev = !!r.save; } catch {}
   const c = $('#conn'); c.textContent = dev ? '● dev server · Save writes config.js' : '○ offline · Save downloads config.js'; c.classList.toggle('ok', dev);
   let draftRaw = null; try { draftRaw = localStorage.getItem(DRAFT_KEY); } catch {}
   if (draftRaw && draftRaw !== JSON.stringify(saved)) {

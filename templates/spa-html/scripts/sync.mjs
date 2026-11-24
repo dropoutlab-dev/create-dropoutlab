@@ -16,8 +16,8 @@ export async function sync(root = process.cwd()) {
 
   const file = join(root, 'index.html');
   const html = await readFile(file, 'utf8');
-  const re = /(<!-- starter:head[^>]*-->)[\s\S]*?(\s*<!-- \/starter:head -->)/;
-  if (!re.test(html)) throw new Error('index.html: <!-- starter:head --> markers missing');
+  const re = /(<!-- dropoutlab:head[^>]*-->)[\s\S]*?(\s*<!-- \/dropoutlab:head -->)/;
+  if (!re.test(html)) throw new Error('index.html: <!-- dropoutlab:head --> markers missing');
   const changed = [await write(file, html.replace(re, (_, a, b) => `${a}\n    ${headHtml(c)}${b}`))];
 
   const base = (c.site.url || '').replace(/\/?$/, '/');
