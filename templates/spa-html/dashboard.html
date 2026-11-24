@@ -71,6 +71,9 @@ details.grp { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 
 pre.src { font-family: var(--mono); font-size: 11.5px; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; overflow: auto; max-height: 60vh; }
 #toast { position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 20px); opacity: 0; padding: 9px 14px; border-radius: 10px; background: var(--fg); color: var(--bg); transition: .2s; pointer-events: none; z-index: 9;
   &.show { opacity: 1; transform: translate(-50%, 0); } }
+.raw { width: 100%; min-height: 55vh; font-family: var(--mono); font-size: 12px; padding: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--code-bg); color: var(--fg); resize: vertical; tab-size: 2; white-space: pre; }
+.banner.err { background: color-mix(in oklab, var(--danger) 12%, var(--bg)); color: var(--danger); display: block; ul { margin: 4px 0 0; padding-left: 18px; } }
+.badge.bad { color: var(--danger); border-color: var(--danger); }
 .banner { padding: 8px 16px; background: var(--accent-soft); color: var(--accent); display: flex; gap: 10px; align-items: center; }
 
 @media (max-width: 1100px) { main { grid-template-columns: 150px 1fr; } .stage { display: none; } }
@@ -79,7 +82,7 @@ pre.src { font-family: var(--mono); font-size: 11.5px; background: var(--code-bg
 <body>
 <header class="bar">
   <h1><span class="mark"></span>DropOutLab dashboard</h1>
-  <span class="badge" id="conn">checking…</span><span class="badge" id="dirty" hidden>unsaved</span>
+  <span class="badge" id="conn">checking…</span><span class="badge" id="dirty" hidden>unsaved</span><span class="badge ok" id="valid">valid</span>
   <span class="grow"></span>
   <span class="seg" id="devices"><button data-w="100%" aria-pressed="true">Desktop</button><button data-w="820px" aria-pressed="false">Tablet</button><button data-w="390px" aria-pressed="false">Mobile</button></span>
   <button class="btn" id="previewTheme" title="Toggle preview light/dark">◐</button>
@@ -88,6 +91,7 @@ pre.src { font-family: var(--mono); font-size: 11.5px; background: var(--code-bg
   <button class="btn" id="download">Download</button>
   <button class="btn primary" id="save">Save <small>⌘S</small></button>
 </header>
+<div id="problems" class="banner err" role="alert" hidden></div>
 <div id="restore" class="banner" hidden>Unsaved draft found. <button class="btn sm" id="restoreYes">Restore</button><button class="btn sm" id="restoreNo">Discard</button></div>
 <main>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Config sections"></nav>
@@ -99,6 +103,7 @@ pre.src { font-family: var(--mono); font-size: 11.5px; background: var(--code-bg
 <script type="module">
 import saved0 from './config.js';
 import { tokensCss } from './js/head.js';
+import { validateConfig } from './js/validate.js';
 
 /* ───────── state ───────── */
 const $ = (s) => document.querySelector(s);
@@ -107,7 +112,7 @@ const getAt = (o, p) => p.reduce((a, k) => a?.[k], o);
 let saved = clone(saved0), draft = clone(saved0), tab = 'site', dev = false;
 const hist = [JSON.stringify(draft)]; let hi = 0;
 const openSet = new Set(['sections.0']);
-const DRAFT_KEY = 'dropoutlab-draft';
+const DRAFT_KEY = 'dropoutlab-draft:' + (saved0.hero?.install?.package || saved0.site?.name || 'project');   // per project: localhost ports get reused
 
 /* ───────── tiny DOM helper ───────── */
 function h(tag, props = {}, ...kids) {
@@ -185,7 +190,16 @@ function fixTables(o) {
   }
 }
 const dirty = () => JSON.stringify(draft) !== JSON.stringify(saved);
+function syncValidity() {
+  const r = validateConfig(draft), box = $('#problems'), badge = $('#valid');
+  badge.textContent = r.ok ? 'valid' : `${r.errors.length} error${r.errors.length > 1 ? 's' : ''}`;
+  badge.classList.toggle('ok', r.ok); badge.classList.toggle('bad', !r.ok);
+  box.hidden = r.ok;
+  box.replaceChildren(...(r.ok ? [] : [h('strong', {}, 'Fix before saving:'), h('ul', {}, ...r.errors.slice(0, 8).map((e) => h('li', {}, h('code', {}, e.path), ' — ', e.message)))]));
+  return r;
+}
 function syncBar() {
+  syncValidity();
   $('#dirty').hidden = !dirty();
   $('#undo').disabled = hi === 0 && JSON.stringify(draft) === hist[0];
   $('#redo').disabled = hi >= hist.length - 1;
@@ -316,8 +330,19 @@ function renderPanel() {
   const panel = $('#panel'), top = panel.scrollTop;
   const t = renderTabs().find((x) => x.id === tab) || TABS[0];
   if (t.id === 'source') {
-    const src = serialize(draft);
-    panel.replaceChildren(h('div', { class: 'addrow' }, h('button', { class: 'btn', onclick: () => navigator.clipboard.writeText(src).then(() => toast('Copied config.js')) }, 'Copy'), h('button', { class: 'btn', onclick: download }, 'Download')), h('pre', { class: 'src' }, src));
+    const ta = h('textarea', { class: 'raw', spellcheck: false, 'aria-label': 'Raw config.js' }); ta.value = serialize(draft);
+    const msg = h('p', { class: 'hint' }, 'Edit as JavaScript, then Apply. Code in this box runs in the dashboard (it is your own config).');
+    const apply = async () => {
+      let url;
+      try {
+        url = URL.createObjectURL(new Blob([ta.value], { type: 'text/javascript' }));
+        const m = await import(url);
+        if (!m.default || typeof m.default !== 'object') throw new Error('config.js must `export default { … }`');
+        draft = clone(m.default); touched(true); toast('Applied raw config');
+      } catch (e) { msg.textContent = 'Error: ' + e.message; msg.style.color = 'var(--danger)'; }
+      finally { url && URL.revokeObjectURL(url); }
+    };
+    panel.replaceChildren(h('div', { class: 'addrow' }, h('button', { class: 'btn primary', onclick: apply }, 'Apply'), h('button', { class: 'btn', onclick: () => navigator.clipboard.writeText(ta.value).then(() => toast('Copied config.js')) }, 'Copy'), h('button', { class: 'btn', onclick: download }, 'Download')), ta, msg);
     return;
   }
   const kids = [];
@@ -349,6 +374,8 @@ function download() {
   a.click(); URL.revokeObjectURL(a.href); toast('config.js downloaded — drop it in the project root');
 }
 async function save() {
+  const v = validateConfig(draft);
+  if (!v.ok) return toast(`Cannot save: ${v.errors[0].path} — ${v.errors[0].message}`);
   if (!dev) return download();
   try {
     const r = await fetch('/__dropoutlab/save', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dropoutlab-Dev': '1' }, body: JSON.stringify(draft) });

@@ -67,7 +67,7 @@ async function main() {
     if (entry.status !== 'available') throw new Error(`template "${template}" is coming soon and cannot be used yet`);
   } else template = yes ? 'spa-html' : await select({ message: 'Which template?', options: TEMPLATES });
 
-  const nameOk = (v) => (/^[a-z0-9][a-z0-9._-]*$/i.test(v) ? '' : 'Use letters, numbers, - _ .');
+  const nameOk = (v) => (/^[a-z0-9][a-z0-9._-]*$/i.test(basename(resolve(v))) ? '' : 'Folder name: letters, numbers, - _ . (paths are fine)');
   if (pos[0] && !/^[a-z0-9][a-z0-9._-]*$/i.test(basename(resolve(pos[0])))) throw new Error(`invalid project name "${basename(resolve(pos[0]))}" — use letters, numbers, - _ .`);
   const dirArg = pos[0] || (yes ? 'my-project' : await text({ message: 'Project name', initial: 'my-project', validate: nameOk }));
   const dir = resolve(process.cwd(), dirArg);

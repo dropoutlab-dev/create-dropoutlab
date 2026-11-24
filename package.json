@@ -27,5 +27,10 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/<owner>/create-dropoutlab.git"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "dev": "cd templates/spa-html && node scripts/dev.mjs --open",
+    "build": "cd templates/spa-html && node scripts/build.mjs"
   }
 }
