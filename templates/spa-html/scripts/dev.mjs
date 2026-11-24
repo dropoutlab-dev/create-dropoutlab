@@ -6,6 +6,7 @@ import { watch } from 'node:fs';
 import { join, extname, normalize, resolve, sep } from 'node:path';
 import { exec } from 'node:child_process';
 import { sync } from './sync.mjs';
+import { validateConfig } from '../js/validate.js';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > -1 ? process.argv[i + 1] : d; };
 const flag = (n) => process.argv.includes('--' + n);
@@ -33,7 +34,8 @@ async function save(req, res) {
   for await (const ch of req) { size += ch.length; if (size > 2e6) return json(res, 413, { error: 'too large' }); chunks.push(ch); }
   try {
     const cfg = JSON.parse(Buffer.concat(chunks));
-    if (!cfg?.site || !cfg?.hero) throw new Error('not a dropoutlab config');
+    const v = validateConfig(cfg);
+    if (!v.ok) return json(res, 422, { error: v.errors.map((e) => `${e.path}: ${e.message}`).join('; ') });
     await writeFile(join(ROOT, 'config.js'), serialize(cfg));
     await sync(ROOT);
     json(res, 200, { ok: true });

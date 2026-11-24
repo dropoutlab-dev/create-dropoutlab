@@ -12,6 +12,8 @@ const write = async (file, next) => {
 
 export async function sync(root = process.cwd()) {
   const { default: c } = await import(pathToFileURL(join(root, 'config.js')).href + '?t=' + Date.now());
+  const { assertValid } = await import(pathToFileURL(join(root, 'js/validate.js')).href + '?t=' + Date.now());
+  assertValid(c);
   const { headHtml } = await import(pathToFileURL(join(root, 'js/head.js')).href + '?t=' + Date.now());
 
   const file = join(root, 'index.html');

@@ -60,7 +60,7 @@ function bindHead(c) {
     else if (n.tagName === 'LINK') cur.setAttribute('href', n.getAttribute('href'));
     else cur.textContent = n.textContent;
   }
-  document.documentElement.lang = c.site.locale || 'en';
+  document.documentElement.lang = (c.site.locale || 'en').replace('_', '-');
 }
 
 function bindCustom(c, runJs) {
@@ -86,7 +86,7 @@ export function applyConfig(c, { runJs = true } = {}) {
   bindCustom(c, runJs);
 
   [initTheme, initRailDrawer, initAccordion, initClipboard, initScrollSpy, initTerminal, initScrollCta, initNewsletter, initCommandPalette]
-    .forEach((init) => { try { init(ctx); } catch (e) { console.error(`[starter] ${init.name}`, e); } });
+    .forEach((init) => { try { init(ctx); } catch (e) { console.error(`[dropoutlab] ${init.name}`, e); } });
 }
 
 export function boot(config) {

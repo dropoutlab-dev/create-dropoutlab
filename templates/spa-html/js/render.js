@@ -24,7 +24,10 @@ export const renderHeroActions = (c) =>
 export function railGroups(c) {
   const groups = new Map();
   const add = (g, l) => { if (!groups.has(g)) groups.set(g, []); groups.get(g).push(l); };
-  if (c.hero.rail) add(c.hero.rail.group, { label: c.hero.rail.label, href: '#intro' });
+  if (c.hero.rail) {
+    const r = typeof c.hero.rail === 'string' ? { group: 'Getting started', label: c.hero.rail } : c.hero.rail;
+    add(r.group, { label: r.label, href: '#intro' });
+  }
   for (const s of c.sections || []) if (s.rail && s.id) add(s.rail.group, { label: s.rail.label, href: '#' + s.id });
   return [...groups].map(([title, links]) => ({ title, links }));
 }

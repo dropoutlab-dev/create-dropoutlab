@@ -1,6 +1,6 @@
-# starter
+# my-project
 
-Config-driven SPA HTML starter. One file customizes everything: `config.js`.
+Config-driven SPA HTML site (create-dropoutlab `spa-html` template). One file customizes everything: `config.js`.
 Or use the GUI: `npm run dev` → open `/dashboard.html`.
 
 ## Use

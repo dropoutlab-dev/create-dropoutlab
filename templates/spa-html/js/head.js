@@ -1,6 +1,7 @@
 /* Pure string builders (no DOM) → shared by the browser (bind-config.js) and Node (scripts/sync-head.mjs). */
 export const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const varsBlock = (o = {}) => Object.entries(o).map(([k, v]) => `${k.startsWith('--') ? k : '--' + k}:${v};`).join('');
+const clean = (v) => String(v).replace(/[<>{};]/g, '');   // keep values inside their declaration / <style>
+const varsBlock = (o = {}) => Object.entries(o).map(([k, v]) => `${clean(k.startsWith('--') ? k : '--' + k)}:${clean(v)};`).join('');
 
 export function tokensCss(theme = {}) {
   const { shared = {}, light = {}, dark = {} } = theme;
@@ -8,6 +9,7 @@ export function tokensCss(theme = {}) {
 }
 
 export function faviconHref(f = {}) {
+  if (typeof f === 'string') return f;
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='${f.bg || '#7c5cff'}'/><text x='16' y='22' font-family='monospace' font-size='14' font-weight='700' fill='${f.fg || '#fff'}' text-anchor='middle'>${esc(f.text || '')}</text></svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27');
 }
@@ -15,11 +17,13 @@ export function faviconHref(f = {}) {
 export function headHtml(c) {
   const s = c.site, t = c.theme || {};
   const title = s.title || s.name;
-  const ld = {
+  const ldBase = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: s.name,
     softwareVersion: s.version, applicationCategory: 'DeveloperApplication', description: s.description,
     license: s.licenseUrl, codeRepository: c.links?.github, url: s.url, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
+  const ld = s.jsonLd && typeof s.jsonLd === 'object' ? { ...ldBase, ...s.jsonLd } : ldBase;
+  const ogLocale = (s.locale || 'en').replace('-', '_');
   const fonts = t.googleFontsUrl ? [
     `<link rel="preconnect" href="https://fonts.googleapis.com">`,
     `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
@@ -32,6 +36,7 @@ export function headHtml(c) {
     `<meta name="robots" content="${esc(s.robots || 'index, follow')}">`,
     s.url && `<link rel="canonical" href="${esc(s.url)}">`,
     `<meta property="og:type" content="website">`,
+    `<meta property="og:locale" content="${esc(ogLocale)}">`,
     `<meta property="og:site_name" content="${esc(s.name)}">`,
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(s.ogDescription || s.description)}">`,
