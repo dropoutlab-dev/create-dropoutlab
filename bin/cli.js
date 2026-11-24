@@ -4,21 +4,26 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { c, text, select, confirm, Cancel, interactive } from '../src/ui.js';
 import { scaffold, toPkgName, isEmptyDir, githubUrl, detectPM, gitInit } from '../src/scaffold.js';
+import { REGISTRY, find } from '../src/templates.js';
 
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8'));
-const BOOL = new Set(['yes', 'no-git', 'help', 'version']);
+const VALUE_OPTS = { '-t': 'template', '--template': 'template', '--tagline': 'tagline', '--description': 'description', '--github': 'github', '--author': 'author', '--accent': 'accent' };
+const BOOL_OPTS = { '-y': 'yes', '--yes': 'yes', '--no-git': 'no-git', '-h': 'help', '--help': 'help', '-v': 'version', '--version': 'version' };
 const argv = process.argv.slice(2), flags = {}, pos = [];
+function usageError(msg) { console.error(`\n${c.red('✖')} ${msg}\n  Run ${c.bold('create-dropoutlab --help')} for usage.`); process.exit(1); }
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
-  if (a.startsWith('--')) {
-    const [k, v] = a.slice(2).split('=');
-    flags[k] = v ?? (BOOL.has(k) ? true : argv[++i]);
-  } else if (a === '-y') flags.yes = true;
-  else if (a === '-t') flags.template = argv[++i];
-  else if (a === '-h') flags.help = true;
-  else if (a === '-v') flags.version = true;
-  else pos.push(a);
+  if (a === '--') continue;
+  if (!a.startsWith('-')) { pos.push(a); continue; }
+  const [name, inline] = a.startsWith('--') ? a.split(/=(.*)/s, 2) : [a, undefined];
+  if (BOOL_OPTS[name]) { if (inline !== undefined) usageError(`${name} does not take a value`); flags[BOOL_OPTS[name]] = true; }
+  else if (VALUE_OPTS[name]) {
+    const v = inline ?? argv[++i];
+    if (v === undefined || (inline === undefined && v.startsWith('-'))) usageError(`${name} requires a value`);
+    flags[VALUE_OPTS[name]] = v;
+  } else usageError(`Unknown option "${name}"`);
 }
+if (pos.length > 1) usageError(`Expected one project directory, got ${pos.length}: ${pos.join(' ')}`);
 
 if (flags.version) { console.log(pkg.version); process.exit(0); }
 if (flags.help) {
@@ -34,7 +39,7 @@ if (flags.help) {
     -y, --yes                accept defaults, no prompts
         --tagline <text>     hero headline
         --description <txt>  one-line description
-        --github <user/repo>
+        --github <url|owner/repo>
         --author <name>
         --accent <#rrggbb>   brand colour
         --no-git             skip git init
@@ -43,10 +48,7 @@ if (flags.help) {
   process.exit(0);
 }
 
-const TEMPLATES = [
-  { value: 'spa-html', label: 'SPA HTML', hint: 'config-driven landing / docs site, no framework' },
-  { value: 'react-next', label: 'React / Next.js', hint: 'coming soon', disabled: true },
-];
+const TEMPLATES = REGISTRY.map((r) => ({ value: r.id, label: r.label, hint: r.status === 'available' ? r.description : 'coming soon', disabled: r.status !== 'available' }));
 const ACCENTS = [
   { value: '#7c5cff', label: 'Violet', hint: '#7c5cff' }, { value: '#2563eb', label: 'Blue', hint: '#2563eb' },
   { value: '#10b981', label: 'Emerald', hint: '#10b981' }, { value: '#e11d48', label: 'Rose', hint: '#e11d48' },
@@ -59,11 +61,14 @@ async function main() {
   const yes = Boolean(flags.yes) || !interactive;
 
   let template = flags.template;
-  if (template === 'react-next') { console.log(`${c.yellow('!')} React / Next.js template is coming soon. Use ${c.bold('spa-html')} for now.`); process.exit(1); }
-  if (!template) template = yes ? 'spa-html' : await select({ message: 'Which template?', options: TEMPLATES });
-  if (template !== 'spa-html') throw new Error(`unknown template "${template}"`);
+  if (template) {
+    const entry = find(template);
+    if (!entry) throw new Error(`unknown template "${template}". Available: ${REGISTRY.filter((r) => r.status === 'available').map((r) => r.id).join(', ')}`);
+    if (entry.status !== 'available') throw new Error(`template "${template}" is coming soon and cannot be used yet`);
+  } else template = yes ? 'spa-html' : await select({ message: 'Which template?', options: TEMPLATES });
 
   const nameOk = (v) => (/^[a-z0-9][a-z0-9._-]*$/i.test(v) ? '' : 'Use letters, numbers, - _ .');
+  if (pos[0] && !/^[a-z0-9][a-z0-9._-]*$/i.test(basename(resolve(pos[0])))) throw new Error(`invalid project name "${basename(resolve(pos[0]))}" — use letters, numbers, - _ .`);
   const dirArg = pos[0] || (yes ? 'my-project' : await text({ message: 'Project name', initial: 'my-project', validate: nameOk }));
   const dir = resolve(process.cwd(), dirArg);
   const name = basename(dir);
@@ -85,6 +90,7 @@ async function main() {
   if (accent === 'custom') accent = await text({ message: 'Hex colour', initial: '#7c5cff', validate: (v) => (HEX.test(v) ? '' : 'Expected #rrggbb') });
   if (!HEX.test(accent)) throw new Error(`invalid accent "${accent}" (expected #rrggbb)`);
 
+  if (!/^(https:\/\/github\.com\/)?[\w.-]+\/[\w.-]+\/?$/.test(ghRaw)) throw new Error(`invalid --github "${ghRaw}" — expected owner/repo or https://github.com/owner/repo`);
   const github = githubUrl(ghRaw);
   const answers = { name, pkg: pkgName, tagline, description, github, author, authorUrl: github.split('/').slice(0, 4).join('/'), url: 'https://example.com/', accent: accent.toLowerCase() };
 
