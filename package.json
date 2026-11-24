@@ -1,0 +1,32 @@
+{
+  "name": "create-dropoutlab",
+  "version": "0.1.0",
+  "description": "Scaffold a config-driven SPA landing/docs site. npm create dropoutlab",
+  "type": "module",
+  "bin": {
+    "create-dropoutlab": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "dropoutlab",
+    "scaffold",
+    "create",
+    "template",
+    "landing-page",
+    "spa"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/<owner>/create-dropoutlab.git"
+  }
+}

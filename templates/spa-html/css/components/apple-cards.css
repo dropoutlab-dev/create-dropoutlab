@@ -1,0 +1,159 @@
+/* apple-cards */
+.apple-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 20px 0 24px;
+}
+
+.apple-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-elev);
+  overflow: hidden;
+  transition: border-color 320ms cubic-bezier(.16, 1, .3, 1), box-shadow 320ms cubic-bezier(.16, 1, .3, 1);
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .04), 0 12px 28px -16px rgba(0, 0, 0, .1);
+  }
+
+  &.is-open {
+    border-color: color-mix(in oklab, var(--accent) 50%, var(--border));
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 16px 40px -20px color-mix(in oklab, var(--brand-a) 35%, transparent);
+  }
+
+  html[data-theme="dark"] &.is-open {
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 16px 40px -20px color-mix(in oklab, var(--brand-a) 40%, transparent);
+  }
+
+  &.no .apple-card-icon {
+    background: color-mix(in oklab, var(--danger) 12%, transparent);
+    color: var(--danger);
+  }
+
+  &.is-open .apple-card-icon {
+    transform: scale(1.1);
+  }
+
+  &.no .apple-card-status {
+    background: color-mix(in oklab, var(--danger) 10%, transparent);
+    color: var(--danger);
+  }
+
+  &.is-open .apple-chevron {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+
+  &.is-open .apple-card-body {
+    grid-template-rows: 1fr;
+  }
+}
+
+.apple-card-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 18px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(.16, 1, .3, 1);
+
+  &:active {
+    transform: scale(.98);
+  }
+
+  @media (max-width: 767px) {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+}
+
+.apple-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  color: var(--success);
+  transition: transform 520ms cubic-bezier(.16, 1, .3, 1);
+}
+
+.apple-card-name {
+  font-family: var(--mono);
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--fg);
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.apple-card-status {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--success) 12%, transparent);
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+.apple-chevron {
+  width: 15px;
+  height: 15px;
+  color: var(--fg-subtle);
+  transition: transform 520ms cubic-bezier(.16, 1, .3, 1), color 320ms ease;
+  flex-shrink: 0;
+}
+
+.apple-card-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 480ms cubic-bezier(.16, 1, .3, 1);
+}
+
+.apple-card-body-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.apple-card-content {
+  margin: 0 18px;
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--border);
+
+  @media (max-width: 767px) {
+    margin: 0 14px;
+  }
+}
+
+.apple-card-delivery {
+  margin: 0 0 10px;
+  font-size: .8rem;
+  color: var(--fg-muted);
+}
+
+.apple-card-value {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: .74rem;
+  line-height: 1.6;
+  color: var(--fg);
+  word-break: break-word;
+  white-space: pre-wrap;
+}

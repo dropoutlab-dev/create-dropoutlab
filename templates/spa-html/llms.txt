@@ -1,0 +1,6 @@
+# my-project
+
+> A fast, accessible documentation landing page — configured from one file.
+
+- Repository: https://github.com/your-name/my-project
+- Package: my-project

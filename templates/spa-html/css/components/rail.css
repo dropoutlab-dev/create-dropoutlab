@@ -1,0 +1,99 @@
+/* rail */
+.rail {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  height: calc(100vh - var(--header-h) - 24px);
+  overflow-y: auto;
+  padding-right: 8px;
+  font-size: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+
+  @media (max-width: 960px) {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    bottom: 0;
+    height: auto;
+    width: min(320px, 86vw);
+    padding: 24px 16px;
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    z-index: 56;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 220ms cubic-bezier(.2, .7, .2, 1);
+    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .4);
+    &.open {
+      transform: translateX(0);
+    }
+  }
+}
+
+.rail-group {
+  margin-bottom: 24px;
+
+  & h4 {
+    margin: 0 0 8px;
+    padding-inline: 12px;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+  }
+}
+
+.rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  & a {
+    display: block;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--fg-muted);
+    font-size: 14px;
+    border-left: 2px solid transparent;
+    transition: color var(--transition), background var(--transition), border-color var(--transition);
+  }
+
+  & a:hover {
+    color: var(--fg);
+    background: var(--muted);
+  }
+
+  & a.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+}
+
+.rail-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .5);
+  z-index: 55;
+  opacity: 0;
+  transition: opacity 180ms ease;
+
+  &.open {
+    opacity: 1;
+  }
+
+  @media (max-width: 960px) {
+    display: block;
+    pointer-events: none;
+    &.open {
+      pointer-events: auto;
+    }
+  }
+}

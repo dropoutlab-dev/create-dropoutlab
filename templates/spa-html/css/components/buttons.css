@@ -1,0 +1,58 @@
+/* buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background var(--transition), opacity var(--transition), border-color var(--transition);
+}
+
+.button-primary {
+  background: var(--accent-fg);
+  color: var(--accent-contrast);
+
+  &:hover {
+    opacity: .88;
+  }
+}
+
+.button-secondary {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+
+  &:hover {
+    background: var(--muted);
+  }
+}
+
+.agent-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  transition: color var(--transition), background var(--transition);
+
+  &:hover {
+    color: var(--fg);
+    background: var(--muted);
+  }
+
+  & svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  &.copied {
+    color: var(--success);
+  }
+}
