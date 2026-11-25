@@ -27,11 +27,11 @@ check('publishConfig', pkg.publishConfig?.access === 'public', 'publishConfig.ac
 check('bin.create-dropoutlab', pkg.bin?.['create-dropoutlab'] === 'bin/cli.js', 'bin.create-dropoutlab is missing or wrong');
 
 // 2. Required files shipped to npm
-const FILES = ['bin/cli.js', 'src/ui.js', 'src/scaffold.js', 'src/templates.js', 'README.md', 'LICENSE', 'CHANGELOG.md'];
+const FILES = ['bin/cli.js', 'src/ui.js', 'src/scaffold.js', 'src/templates.js', 'README.md', 'LICENSE', 'CHANGELOG.md', 'blueprint.md', 'design-system.lock.json', 'package-lock.json', 'examples/materna.html'];
 for (const f of FILES) check(`file: ${f}`, existsSync(join(ROOT, f)), 'missing');
 
 // 3. Template contract files
-const CONTRACT = ['config.js', 'index.html', 'dashboard.html', 'scripts/sync.mjs', 'scripts/dev.mjs', 'scripts/build.mjs', 'js/validate.js', 'js/main.js', 'js/bind-config.js', 'package.json'];
+const CONTRACT = ['config.js', 'index.html', 'dashboard.html', 'scripts/sync.mjs', 'scripts/dev.mjs', 'scripts/build.mjs', 'js/validate.js', 'js/main.js', 'js/bind-config.js', 'package.json', 'css/components.css'];
 const TPL = join(ROOT, 'templates/spa-html');
 for (const f of CONTRACT) check(`template: spa-html/${f}`, existsSync(join(TPL, f)), 'missing');
 check('template: _gitignore', existsSync(join(TPL, '_gitignore')), 'must be _gitignore, not .gitignore (would be ignored by npm pack)');

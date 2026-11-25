@@ -1,0 +1,26 @@
+/*
+ * components.css — barrel file
+ *
+ * Blueprint entry-point.  All component styles live as individual partials
+ * that are @imported here and in css/main.css.  Consumers may import this
+ * file OR each partial directly.  Both resolve identically after build.
+ *
+ * Order matters: earlier sheets provide variables consumed by later ones.
+ */
+@import "./components/header.css";
+@import "./components/rail.css";
+@import "./components/hero.css";
+@import "./components/terminal.css";
+@import "./components/buttons.css";
+@import "./components/section.css";
+@import "./components/feature-grid.css";
+@import "./components/tables.css";
+@import "./components/callout.css";
+@import "./components/contrib.css";
+@import "./components/accordion.css";
+@import "./components/canvas.css";
+@import "./components/apple-cards.css";
+@import "./components/newsletter.css";
+@import "./components/scroll-cta.css";
+@import "./components/footer.css";
+@import "./components/palette.css";
