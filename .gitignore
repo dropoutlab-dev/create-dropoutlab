@@ -1,3 +1,7 @@
-node_modules
-dist
+node_modules/
+dist/
 .DS_Store
+*.log
+npm-debug.log*
+templates/spa-html/dist/
+templates/spa-html/node_modules/

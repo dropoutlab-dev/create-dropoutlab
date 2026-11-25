@@ -1,0 +1,64 @@
+# create-dropoutlab
+
+> Build the foundation once. Configure every project.
+
+Scaffold a config-driven SPA landing/docs site in seconds.
+
+- npm: https://www.npmjs.com/package/create-dropoutlab
+- Repository: https://github.com/shaonkabir8/create-dropoutlab
+- Issues: https://github.com/shaonkabir8/create-dropoutlab/issues
+
+## Usage
+
+    npm create dropoutlab@latest my-project
+    pnpm create dropoutlab my-project
+    yarn create dropoutlab my-project
+    bun create dropoutlab my-project
+
+## What it generates
+
+A self-contained project folder containing:
+- config.js — single customization entrypoint (site, hero, sections, footer, theme, custom CSS/JS)
+- dashboard.html — GUI editor with live preview; writes config.js via dev server
+- index.html — static HTML site driven entirely by config.js
+- css/ — design tokens, layout, components (native CSS nesting, no build step)
+- js/ — ES modules; config is applied to the DOM at runtime
+- scripts/dev.mjs — dev server with live reload and secure save endpoint
+- scripts/build.mjs — static site build to dist/
+
+## CLI options
+
+    --template <id>      spa-html (available) | react-next (coming soon)
+    --yes                Skip prompts, accept defaults
+    --tagline            Hero headline
+    --description        One-line description
+    --github             owner/repo or full GitHub URL
+    --author             Author name
+    --accent             Brand colour (#rrggbb)
+    --no-git             Skip git init
+
+## Templates
+
+| ID        | Status      | Description                                    |
+|-----------|-------------|------------------------------------------------|
+| spa-html  | Available   | Framework-free HTML/CSS/JS project foundation  |
+| react-next| Coming soon | Planned React / Next.js foundation             |
+
+## Seven section types
+
+features, accordion, table, prose, links, cards, newsletter
+
+## Config schema (top level)
+
+site, brand, links, nav, hero, sections, footer, palette, features, theme, custom
+
+## Exports (for agents)
+
+This package is a CLI-only tool. It has no runtime API exports.
+The generated project's js/validate.js exports validateConfig(config) and assertValid(config).
+
+## Exit codes (CLI)
+
+0 — success
+1 — user error (bad arguments, non-empty dir, invalid config)
+130 — cancelled (Ctrl-C)
