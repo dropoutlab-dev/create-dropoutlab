@@ -2,6 +2,8 @@
 
 > Build the foundation once. Configure every project.
 
+[![GitHub Pages](https://img.shields.io/badge/docs-GitHub%20Pages-blue?logo=github)](https://dropoutlab-dev.github.io/create-dropoutlab/)
+
 A reusable, configuration-driven project blueprint and scaffolding system.
 
 ```

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Scaffold a config-driven DropOutLab project site. Build the foundation once. Configure every project.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="create-dropoutlab">
+<meta property="og:title" content="create-dropoutlab — Build the foundation once.">
+<meta property="og:description" content="A configuration-driven project scaffolding CLI for creating unified, production-ready DropOutLab open-source project sites.">
+<meta property="og:url" content="https://dropoutlab-dev.github.io/create-dropoutlab/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="create-dropoutlab">
+<meta name="twitter:description" content="Build the foundation once. Configure every project.">
+<link rel="canonical" href="https://dropoutlab-dev.github.io/create-dropoutlab/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c5cff'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' font-weight='700' fill='%23fff' text-anchor='middle'%3Ecl%3C/text%3E%3C/svg%3E">
+<title>create-dropoutlab — Build the foundation once.</title>
+<script>
+(function(){try{var k='dl-theme',s=localStorage.getItem(k),m=s||'system',d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS — exact from design-system.lock.json
+   ═══════════════════════════════════════════════ */
+:root{
+  --bg:#fafafa;--bg-elev:#fff;--fg:#0a0a0a;--fg-muted:#525252;--fg-subtle:#a3a3a3;
+  --border:#e5e5e5;--border-strong:#d4d4d4;--muted:#f3f3f5;--code-bg:#f7f7f8;
+  --accent:#7c5cff;--accent-soft:rgba(124,92,255,.1);--accent-strong:#6847ff;
+  --accent-fg:#131313;--accent-contrast:#fff;
+  --success:#16a34a;--danger:#dc2626;--green:#16a34a;--blue:#2563eb;--pink:#ec4899;
+  --brand-a:#7c5cff;--brand-b:#ec4899;
+  --font:"Inter",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;
+  --header-h:56px;--container:1180px;
+  --transition:160ms cubic-bezier(.2,.7,.2,1);--spring:520ms cubic-bezier(.16,1,.3,1);
+}
+html[data-theme="dark"]{
+  --bg:#08080c;--bg-elev:#0f0f15;--fg:#f5f5f7;--fg-muted:#a1a1aa;--fg-subtle:#71717a;
+  --border:#1e1e26;--border-strong:#2e2e38;--muted:#15151c;--code-bg:#0c0c12;
+  --accent:#8b74ff;--accent-soft:rgba(139,116,255,.14);--accent-strong:#a48fff;
+  --accent-fg:#fafafa;--accent-contrast:#131313;
+  --success:#4ade80;--danger:#f87171;--green:#4ade80;--blue:#60a5fa;
+  --brand-a:#8b74ff;--brand-b:#f472b6;
+}
+
+/* ═══════════════════════════════════════════════
+   RESET + BASE
+   ═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 16px)}
+body{font-family:var(--font);background:var(--bg);color:var(--fg);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre,kbd{font-family:var(--mono)}
+code{font-size:.86em;background:var(--code-bg);border:1px solid var(--border);border-radius:5px;padding:.08em .36em}
+html{overflow-x:hidden}img,svg{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ═══════════════════════════════════════════════
+   UTILS
+   ═══════════════════════════════════════════════ */
+.skip{position:absolute;left:-9999px;top:8px;z-index:99;background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px}
+.skip:focus{left:8px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(100% - 32px,var(--container));margin-inline:auto}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════════ */
+.site-header{position:sticky;top:0;z-index:50;height:var(--header-h);background:color-mix(in oklab,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);overflow:hidden}
+.nav-shell{height:100%;display:flex;align-items:center;gap:16px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:15px;color:var(--fg);letter-spacing:-.01em;flex:none;min-width:0;overflow:hidden}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand-a),var(--brand-b));display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;flex:none}
+.desktop-nav{display:flex;gap:2px;flex:1}
+.desktop-nav a{color:var(--fg-muted);padding:6px 10px;border-radius:8px;font-size:14px;text-decoration:none;transition:color var(--transition),background var(--transition)}
+.desktop-nav a:hover{color:var(--fg);background:var(--muted)}
+.nav-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.nav-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--fg-muted);text-decoration:none;font:inherit;font-size:13px;cursor:pointer;transition:color var(--transition),border-color var(--transition)}
+.nav-btn:hover{color:var(--fg);border-color:var(--border)}
+.nav-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.theme-btn{width:32px;padding:0;justify-content:center}
+.menu-btn{display:none;width:32px;padding:0;justify-content:center}
+html[data-theme="dark"] .sun-ico,html:not([data-theme="dark"]) .moon-ico{display:none}
+@media(max-width:768px){.desktop-nav{display:none}.menu-btn{display:inline-flex}.nav-btn:not(.theme-btn):not(.menu-btn){display:none}}
+
+/* mobile menu */
+.mob-nav{display:none;position:fixed;inset:var(--header-h) 0 0;background:var(--bg);z-index:49;overflow-y:auto;padding:16px}
+.mob-nav.open{display:block}
+.mob-nav a{display:block;padding:12px 16px;border-radius:var(--radius-sm);color:var(--fg-muted);font-size:15px;text-decoration:none;border:1px solid transparent}
+.mob-nav a:hover{background:var(--muted);border-color:var(--border);color:var(--fg)}
+
+/* ═══════════════════════════════════════════════
+   HERO
+   ═══════════════════════════════════════════════ */
+.hero{text-align:center;padding:96px 0 64px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border:1px solid var(--border);border-radius:999px;background:var(--bg-elev);font-size:13px;color:var(--fg-muted);text-decoration:none;margin-bottom:28px;transition:border-color var(--transition)}
+.eyebrow:hover{border-color:var(--accent);text-decoration:none}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero-title{font-size:clamp(2.6rem,6vw,4.5rem);line-height:1.03;letter-spacing:-.038em;font-weight:750;margin:0 auto 20px;max-width:14ch}
+.hero-title span{background:linear-gradient(135deg,var(--brand-a),var(--brand-b));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-lede{max-width:580px;margin:0 auto 40px;color:var(--fg-muted);font-size:1.1rem;line-height:1.65}
+
+/* terminal */
+.terminal{max-width:540px;margin:0 auto 36px;text-align:left;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-elev);box-shadow:0 24px 56px -20px color-mix(in oklab,var(--accent) 20%,rgba(0,0,0,.35));overflow:hidden;width:100%}
+.term-chrome{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--muted)}
+.dots{display:flex;gap:6px}.dots span{width:11px;height:11px;border-radius:50%}
+.dots span:nth-child(1){background:#ff5f57}.dots span:nth-child(2){background:#febc2e}.dots span:nth-child(3){background:#28c840}
+.pkg-tabs{display:flex;gap:2px;flex:1;overflow-x:auto}
+.pkg-tab{border:0;background:none;color:var(--fg-muted);padding:4px 10px;border-radius:6px;font-size:13px;cursor:pointer;transition:all var(--transition);font-family:var(--mono);white-space:nowrap}
+.pkg-tab[aria-selected="true"]{background:var(--bg-elev);color:var(--accent);box-shadow:0 0 0 1px var(--border)}
+.copy-btn{border:0;background:none;color:var(--fg-muted);width:28px;height:28px;border-radius:6px;display:grid;place-items:center;cursor:pointer;transition:all var(--transition);flex:none}
+.copy-btn:hover{color:var(--fg);background:var(--bg-elev)}
+.copy-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.copy-btn.done svg.ico-copy{display:none}.copy-btn:not(.done) svg.ico-check{display:none}
+.term-body{padding:14px 18px;font-family:var(--mono);font-size:13.5px;min-height:50px;white-space:nowrap;overflow-x:auto;max-width:100%}
+.prompt{color:var(--success)}.prompt b{color:var(--accent);font-weight:400}
+.caret{display:inline-block;width:7px;height:1em;background:var(--fg);vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* hero actions */
+.hero-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}@media(max-width:420px){.hero-acts{flex-direction:column;align-items:center}.btn{width:min(280px,100%);justify-content:center}}
+.btn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 18px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--border-strong);background:var(--bg-elev);color:var(--fg);cursor:pointer;font:inherit;transition:all var(--transition)}
+.btn:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px)}
+.btn-primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn-primary:hover{opacity:.88}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ═══════════════════════════════════════════════
+   SECTIONS
+   ═══════════════════════════════════════════════ */
+section{padding:72px 0}
+section+section{border-top:1px solid var(--border)}
+.sec-label{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-subtle);display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.sec-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+h2.sec-h{font-size:clamp(1.8rem,3.5vw,2.5rem);letter-spacing:-.025em;line-height:1.12;margin-bottom:14px}
+.sec-lead{color:var(--fg-muted);max-width:640px;margin-bottom:36px;font-size:1.05rem}
+
+/* feature grid */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.fcard{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-elev);padding:22px;transition:border-color var(--transition),transform var(--transition)}
+.fcard:hover{border-color:var(--border-strong);transform:translateY(-2px)}
+.fcard .ico{font-size:22px;line-height:1;margin-bottom:14px}
+.fcard h3{font-size:1rem;margin-bottom:7px;letter-spacing:-.01em}
+.fcard p{color:var(--fg-muted);font-size:14px;line-height:1.6}
+
+/* quick-start accordion */
+.qs-list{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-elev)}
+.qs-item+.qs-item{border-top:1px solid var(--border)}
+.qs-trigger{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 20px;border:0;background:none;color:var(--fg);text-align:left;cursor:pointer;transition:background var(--transition)}
+.qs-trigger:hover{background:var(--muted)}
+.qs-num{font-family:var(--mono);font-size:12px;color:var(--fg-subtle);min-width:24px}
+.qs-title{font-weight:600;font-size:15px}
+.qs-sub{display:block;font-size:13px;color:var(--fg-subtle);font-weight:400;margin-top:2px}
+.chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:var(--fg-subtle);transition:transform var(--transition);flex:none}
+.qs-trigger[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.qs-panel{display:none;padding:4px 20px 20px 58px}
+.qs-panel.open{display:block}
+.qs-code{border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--code-bg)}
+.qs-code-chrome{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--muted)}
+.qs-code-chrome .dots span{width:9px;height:9px}
+.qs-code-chrome .fname{font-family:var(--mono);font-size:12px;color:var(--fg-subtle);flex:1}
+.qs-code pre{margin:0;padding:16px;font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+
+/* templates table */
+.table-wrap{border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-elev);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-subtle);background:var(--muted)}
+tr:last-child td{border-bottom:0}
+.badge-avail{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px;border-radius:999px;background:color-mix(in oklab,var(--success) 12%,var(--bg));color:var(--success);border:1px solid color-mix(in oklab,var(--success) 30%,var(--border));font-weight:600}
+.badge-soon{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--muted);color:var(--fg-subtle);border:1px solid var(--border)}
+
+/* philosophy */
+.phil{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.phil-quote{font-size:clamp(1.4rem,2.5vw,2rem);font-weight:700;letter-spacing:-.025em;line-height:1.2;color:var(--accent);border-left:3px solid var(--accent);padding-left:20px;margin-bottom:24px}
+.phil-body p{color:var(--fg-muted);margin-bottom:14px}
+.phil-diagram{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px;font-family:var(--mono);font-size:13px;line-height:2}
+.phil-diagram .dim{color:var(--fg-subtle)}.phil-diagram .hi{color:var(--accent)}.phil-diagram .ok{color:var(--success)}
+@media(max-width:768px){.phil{grid-template-columns:1fr}}
+
+/* workflow strip */
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center;margin:32px 0}
+.flow-step{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 20px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-elev);flex:1;min-width:110px;text-align:center}
+.flow-step .num{font-family:var(--mono);font-size:11px;color:var(--fg-subtle)}
+.flow-step .word{font-weight:600;font-size:13px}
+.flow-arr{font-size:16px;color:var(--border-strong);padding:0 4px;flex:none}
+@media(max-width:600px){.flow-arr{display:none!important}.flow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.flow-step{flex:none}}
+
+/* footer */
+.site-footer{border-top:1px solid var(--border);padding:48px 0 32px;background:var(--bg-elev)}
+.footer-grid{display:grid;grid-template-columns:1.8fr repeat(3,1fr);gap:32px;margin-bottom:40px}
+.footer-brand .brand{margin-bottom:12px}
+.footer-brand p{color:var(--fg-muted);font-size:14px;max-width:280px;line-height:1.6}
+.soc{display:flex;gap:6px;margin-top:16px}
+.soc a{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--border);color:var(--fg-muted);text-decoration:none;font-size:12px;transition:all var(--transition)}
+.soc a:hover{color:var(--fg);border-color:var(--border-strong)}
+.soc a svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.foot-col h4{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-subtle);margin-bottom:12px}
+.foot-col ul{list-style:none}
+.foot-col li{margin-bottom:9px}
+.foot-col a{color:var(--fg-muted);font-size:14px;text-decoration:none;transition:color var(--transition)}
+.foot-col a:hover{color:var(--fg)}
+.foot-bottom{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--fg-subtle);font-size:13px}
+.foot-status{display:inline-flex;align-items:center;gap:7px}
+.foot-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px color-mix(in oklab,var(--success) 22%,transparent);animation:pulse 2.4s ease-in-out infinite}
+@media(max-width:820px){.footer-grid{grid-template-columns:1fr 1fr}.footer-brand{grid-column:1/-1}}
+@media(max-width:500px){.footer-grid{grid-template-columns:1fr}}
+
+/* scroll CTA */
+.scroll-cta{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-elev);box-shadow:0 8px 24px -6px rgba(0,0,0,.18);overflow:hidden;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .22s,transform .22s}
+.scroll-cta.vis{opacity:1;pointer-events:auto;transform:translateY(0)}
+.scroll-cta button{border:0;background:none;color:var(--fg-muted);width:36px;height:36px;display:grid;place-items:center;cursor:pointer;transition:all var(--transition)}
+.scroll-cta button:hover{color:var(--fg);background:var(--muted)}
+.scroll-cta button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sc-div{height:1px;background:var(--border)}
+
+/* ⌘K palette */
+.pal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:80;display:grid;place-items:start center;padding-top:14vh}
+.pal-bg[hidden]{display:none}
+.palette{background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-lg);width:min(560px,calc(100vw - 32px));box-shadow:0 32px 80px -16px rgba(0,0,0,.45);overflow:hidden}
+.pal-input-wrap{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.pal-input-wrap svg{width:16px;height:16px;fill:none;stroke:var(--fg-subtle);stroke-width:2;stroke-linecap:round;flex:none}
+.pal-input{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--fg);outline:none}
+.pal-input::placeholder{color:var(--fg-subtle)}
+.pal-results{list-style:none;max-height:300px;overflow-y:auto;padding:6px}
+.pal-results li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--fg-muted)}
+.pal-results li:hover,.pal-results li[aria-selected="true"]{background:var(--accent-soft);color:var(--fg)}
+.pal-results li mark{background:none;color:var(--accent);font-weight:600}
+.pal-results .empty{color:var(--fg-subtle);pointer-events:none}
+.pal-foot{border-top:1px solid var(--border);padding:8px 14px;display:flex;gap:14px;font-size:11px;color:var(--fg-subtle)}
+.pal-foot kbd{background:var(--muted);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap nav-shell">
+    <a class="brand" href="#top" aria-label="create-dropoutlab home">
+      <span class="brand-mark" aria-hidden="true">cl</span>
+      <span>create-dropoutlab</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#quickstart">Quick start</a>
+      <a href="#templates">Templates</a>
+      <a href="#philosophy">Philosophy</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-btn" href="https://github.com/dropoutlab-dev/create-dropoutlab" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56v-2.18c-3.2.7-3.87-1.36-3.87-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.71 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 2.9-.39c.98 0 1.97.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.44-2.7 5.42-5.27 5.71.41.35.78 1.05.78 2.12v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a class="nav-btn" href="https://www.npmjs.com/package/create-dropoutlab" target="_blank" rel="noopener noreferrer" aria-label="npm package">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 7.5h24v9H12v1.5H6v-1.5H0v-9Zm1.5 1.5v6H4.5v-4.5h1.5v4.5H7.5v-6h-6Zm9 0v6H15v-4.5h-1.5v4.5H12v-6h-1.5Zm7.5 0v6h1.5v-4.5H21v4.5h1.5v-6h-4.5Z"/></svg>
+        <span>npm</span>
+      </a>
+      <button class="nav-btn theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle appearance">
+        <svg class="sun-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <svg class="moon-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button class="nav-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobNav" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mob-nav" id="mobNav" aria-label="Mobile navigation">
+  <a href="#features">Features</a>
+  <a href="#quickstart">Quick start</a>
+  <a href="#templates">Templates</a>
+  <a href="#philosophy">Philosophy</a>
+  <a href="https://github.com/dropoutlab-dev/create-dropoutlab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  <a href="https://www.npmjs.com/package/create-dropoutlab" target="_blank" rel="noopener noreferrer">npm ↗</a>
+</nav>
+
+<main id="main">
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero wrap" aria-labelledby="hero-title">
+  <a class="eyebrow" href="https://www.npmjs.com/package/create-dropoutlab" target="_blank" rel="noopener noreferrer">
+    v0.1.0 · now on npm →
+  </a>
+  <h1 class="hero-title" id="hero-title">Build the foundation <span>once.</span></h1>
+  <p class="hero-lede">A configuration-driven scaffolding CLI for DropOutLab open-source projects. One template. One config file. Zero repeated frontend work.</p>
+
+  <div class="terminal" role="region" aria-label="Install command">
+    <div class="term-chrome">
+      <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="pkg-tabs" role="tablist" aria-label="Package manager">
+        <button class="pkg-tab" role="tab" data-cmd="bun create dropoutlab my-project" aria-selected="false">bun</button>
+        <button class="pkg-tab" role="tab" data-cmd="npm create dropoutlab@latest my-project" aria-selected="true">npm</button>
+        <button class="pkg-tab" role="tab" data-cmd="pnpm create dropoutlab my-project" aria-selected="false">pnpm</button>
+        <button class="pkg-tab" role="tab" data-cmd="yarn create dropoutlab my-project" aria-selected="false">yarn</button>
+      </div>
+      <button class="copy-btn" id="copyInstall" type="button" aria-label="Copy install command">
+        <svg class="ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <svg class="ico-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+    <div class="term-body" id="termBody" role="tabpanel" aria-label="Install command output">
+      <span class="prompt"><b>➜</b> ~</span>&nbsp;<span id="typed"></span><span class="caret" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <div class="hero-acts">
+    <a class="btn btn-primary" href="#quickstart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>
+      Get started
+    </a>
+    <a class="btn" href="https://github.com/dropoutlab-dev/create-dropoutlab" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56v-2.18c-3.2.7-3.87-1.36-3.87-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.71 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 2.9-.39c.98 0 1.97.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.44-2.7 5.42-5.27 5.71.41.35.78 1.05.78 2.12v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
+      View on GitHub
+    </a>
+    <a class="btn" href="https://www.npmjs.com/package/create-dropoutlab" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M0 7.5h24v9H12v1.5H6v-1.5H0v-9Zm1.5 1.5v6H4.5v-4.5h1.5v4.5H7.5v-6h-6Zm9 0v6H15v-4.5h-1.5v4.5H12v-6h-1.5Zm7.5 0v6h1.5v-4.5H21v4.5h1.5v-6h-4.5Z"/></svg>
+      npm package
+    </a>
+  </div>
+</section>
+
+<!-- ═══════════ FEATURES ═══════════ -->
+<section id="features" aria-labelledby="feat-h">
+  <div class="wrap">
+    <div class="sec-label">01 · Capabilities</div>
+    <h2 class="sec-h" id="feat-h">✦ Features</h2>
+    <p class="sec-lead">Everything a DropOutLab project site needs. Nothing it doesn't.</p>
+    <div class="fgrid">
+      <div class="fcard"><div class="ico">⚡</div><h3>One command</h3><p>Run <code>npm create dropoutlab@latest</code> and your project foundation is ready in seconds.</p></div>
+      <div class="fcard"><div class="ico">🗂</div><h3>Config-driven</h3><p>One <code>config.js</code> file defines your project identity, content, sections, and theme.</p></div>
+      <div class="fcard"><div class="ico">🖥</div><h3>Visual dashboard</h3><p>Edit config visually with live preview, responsive breakpoints, and undo/redo.</p></div>
+      <div class="fcard"><div class="ico">🎨</div><h3>Shared design system</h3><p>Tokens, typography, spacing — consistent between the dashboard and your site.</p></div>
+      <div class="fcard"><div class="ico">🌗</div><h3>Light &amp; dark</h3><p>Full theme system with <code>system</code> / <code>light</code> / <code>dark</code> modes and CSS token-driven palette.</p></div>
+      <div class="fcard"><div class="ico">🧩</div><h3>Section types</h3><p>7 built-in section types: features, accordion, table, prose, links, cards, newsletter.</p></div>
+      <div class="fcard"><div class="ico">⌘K</div><h3>Command palette</h3><p>Built-in <kbd>⌘K</kbd> docs search, mobile-ready rail, scroll CTA — all from config flags.</p></div>
+      <div class="fcard"><div class="ico">🔒</div><h3>Secure by default</h3><p>CSP headers, DNS-rebinding guard on dev server save, XSS-safe config validation.</p></div>
+      <div class="fcard"><div class="ico">📦</div><h3>Zero runtime deps</h3><p>No bundler required. Pure ES modules. <code>npm run build</code> inlines CSS and ships <code>dist/</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ QUICK START ═══════════ -->
+<section id="quickstart" aria-labelledby="qs-h">
+  <div class="wrap">
+    <div class="sec-label">02 · Get going</div>
+    <h2 class="sec-h" id="qs-h">⌨ Quick start</h2>
+    <p class="sec-lead">Four steps from nothing to a live, configurable project site.</p>
+
+    <div class="flow" role="list" aria-label="Workflow">
+      <div class="flow-step" role="listitem"><span class="num">01</span><span class="word">CREATE</span></div>
+      <span class="flow-arr" aria-hidden="true">→</span>
+      <div class="flow-step" role="listitem"><span class="num">02</span><span class="word">CONFIGURE</span></div>
+      <span class="flow-arr" aria-hidden="true">→</span>
+      <div class="flow-step" role="listitem"><span class="num">03</span><span class="word">PREVIEW</span></div>
+      <span class="flow-arr" aria-hidden="true">→</span>
+      <div class="flow-step" role="listitem"><span class="num">04</span><span class="word">SAVE</span></div>
+      <span class="flow-arr" aria-hidden="true">→</span>
+      <div class="flow-step" role="listitem"><span class="num">05</span><span class="word">BUILD</span></div>
+      <span class="flow-arr" aria-hidden="true">→</span>
+      <div class="flow-step" role="listitem"><span class="num">06</span><span class="word">SHIP</span></div>
+    </div>
+
+    <div class="qs-list" role="region" aria-label="Quick start steps">
+      <div class="qs-item">
+        <button class="qs-trigger" type="button" aria-expanded="true" aria-controls="qs-p1">
+          <span class="qs-num">01</span>
+          <span class="qs-title">Scaffold your project<span class="qs-sub">npm · pnpm · yarn · bun</span></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="qs-panel open" id="qs-p1">
+          <div class="qs-code">
+            <div class="qs-code-chrome"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="fname">terminal</span><button class="copy-btn" data-copy="npm create dropoutlab@latest my-project" type="button" aria-label="Copy"><svg class="ico-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ico-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+            <pre><code>npm create dropoutlab@latest my-project</code></pre>
+          </div>
+          <p style="margin-top:12px;color:var(--fg-muted);font-size:14px">The CLI prompts for your project name, tagline, description, GitHub URL, author, and accent colour. Pass <code>--yes</code> to skip prompts.</p>
+        </div>
+      </div>
+      <div class="qs-item">
+        <button class="qs-trigger" type="button" aria-expanded="false" aria-controls="qs-p2">
+          <span class="qs-num">02</span>
+          <span class="qs-title">Start the dev server<span class="qs-sub">live reload + dashboard save</span></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="qs-panel" id="qs-p2">
+          <div class="qs-code">
+            <div class="qs-code-chrome"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="fname">terminal</span><button class="copy-btn" data-copy="cd my-project && npm run dev" type="button" aria-label="Copy"><svg class="ico-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ico-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+            <pre><code>cd my-project
+npm run dev</code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="qs-item">
+        <button class="qs-trigger" type="button" aria-expanded="false" aria-controls="qs-p3">
+          <span class="qs-num">03</span>
+          <span class="qs-title">Open the visual dashboard<span class="qs-sub">configure → preview → save</span></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="qs-panel" id="qs-p3">
+          <div class="qs-code">
+            <div class="qs-code-chrome"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="fname">browser</span></div>
+            <pre><code>http://localhost:5173/dashboard.html</code></pre>
+          </div>
+          <p style="margin-top:12px;color:var(--fg-muted);font-size:14px">Edit site metadata, sections, theme tokens, feature flags, custom CSS/JS. See changes live. Press Save — it writes <code>config.js</code> and re-syncs the HTML head.</p>
+        </div>
+      </div>
+      <div class="qs-item">
+        <button class="qs-trigger" type="button" aria-expanded="false" aria-controls="qs-p4">
+          <span class="qs-num">04</span>
+          <span class="qs-title">Build for production<span class="qs-sub">self-contained dist/</span></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="qs-panel" id="qs-p4">
+          <div class="qs-code">
+            <div class="qs-code-chrome"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="fname">terminal</span><button class="copy-btn" data-copy="npm run build" type="button" aria-label="Copy"><svg class="ico-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ico-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+            <pre><code>npm run build</code></pre>
+          </div>
+          <p style="margin-top:12px;color:var(--fg-muted);font-size:14px">Output: <code>dist/</code> — CSS inlined, HTML head baked, assets copied, no <code>@import</code> left. Deploy anywhere: GitHub Pages, Netlify, Cloudflare Pages, any static host.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ TEMPLATES ═══════════ -->
+<section id="templates" aria-labelledby="tmpl-h">
+  <div class="wrap">
+    <div class="sec-label">03 · Templates</div>
+    <h2 class="sec-h" id="tmpl-h">📦 Templates</h2>
+    <p class="sec-lead">Pick a foundation. Configure everything else. New templates plug in without touching the CLI.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Template</th><th>Status</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>spa-html</code></td>
+            <td><span class="badge-avail">● Available</span></td>
+            <td>Framework-free HTML, CSS and JavaScript project foundation. Zero build step required. Ships a visual dashboard, live preview, 7 section types, full theme system, and a secure dev server.</td>
+          </tr>
+          <tr>
+            <td><code>react-next</code></td>
+            <td><span class="badge-soon">◌ Coming soon</span></td>
+            <td>Planned React / Next.js foundation. Same CLI, same config philosophy — different runtime.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:20px;color:var(--fg-muted);font-size:14px">The template registry pattern means adding a new template = adding a folder and one registry entry. No CLI redesign required.</p>
+  </div>
+</section>
+
+<!-- ═══════════ PHILOSOPHY ═══════════ -->
+<section id="philosophy" aria-labelledby="phil-h">
+  <div class="wrap">
+    <div class="sec-label">04 · Philosophy</div>
+    <h2 class="sec-h" id="phil-h">☠ Philosophy</h2>
+    <div class="phil">
+      <div>
+        <p class="phil-quote">«Build the foundation once. Configure every project.»</p>
+        <div class="phil-body">
+          <p>Most open-source projects repeatedly solve the same frontend problems: layout, typography, colors, navigation, SEO, theme, responsive behavior.</p>
+          <p><strong>create-dropoutlab</strong> changes that model. Build the foundation once. Then configure only what actually changes between projects.</p>
+          <p>The template owns <em>how</em>. <code>config.js</code> owns <em>what</em>. The dashboard makes it visual. The build makes it production-ready.</p>
+          <p>One foundation. Many projects. Zero unnecessary repetition.</p>
+        </div>
+      </div>
+      <div class="phil-diagram" aria-label="Architecture diagram" role="img">
+        <span class="dim">Project A → </span><span class="ok">Template</span> + <span class="hi">config</span><br>
+        <span class="dim">Project B → </span><span class="ok">Template</span> + <span class="hi">config</span><br>
+        <span class="dim">Project C → </span><span class="ok">Template</span> + <span class="hi">config</span><br>
+        <br>
+        <span class="dim">vs. the old way:</span><br>
+        <br>
+        <span class="dim">Project A → Layout + Colors + Typography + Nav + SEO…</span><br>
+        <span class="dim">Project B → Layout + Colors + Typography + Nav + SEO…</span><br>
+        <span class="dim">Project C → Layout + Colors + Typography + Nav + SEO…</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="create-dropoutlab home">
+          <span class="brand-mark" aria-hidden="true">cl</span>
+          <span>create-dropoutlab</span>
+        </a>
+        <p>A configuration-driven project scaffolding CLI for DropOutLab open-source projects.</p>
+        <div class="soc">
+          <a href="https://github.com/dropoutlab-dev/create-dropoutlab" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56v-2.18c-3.2.7-3.87-1.36-3.87-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.71 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 2.9-.39c.98 0 1.97.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.44-2.7 5.42-5.27 5.71.41.35.78 1.05.78 2.12v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
+          </a>
+          <a href="https://www.npmjs.com/package/create-dropoutlab" target="_blank" rel="noopener noreferrer" aria-label="npm">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M0 7.5h24v9H12v1.5H6v-1.5H0v-9Zm1.5 1.5v6H4.5v-4.5h1.5v4.5H7.5v-6h-6Zm9 0v6H15v-4.5h-1.5v4.5H12v-6h-1.5Zm7.5 0v6h1.5v-4.5H21v4.5h1.5v-6h-4.5Z"/></svg>
+          </a>
+        </div>
+      </div>
+      <nav class="foot-col" aria-label="Product"><h4>Product</h4><ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#quickstart">Quick start</a></li>
+        <li><a href="#templates">Templates</a></li>
+        <li><a href="#philosophy">Philosophy</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-label="Resources"><h4>Resources</h4><ul>
+        <li><a href="https://github.com/dropoutlab-dev/create-dropoutlab#readme" target="_blank" rel="noopener noreferrer">README</a></li>
+        <li><a href="https://github.com/dropoutlab-dev/create-dropoutlab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a></li>
+        <li><a href="https://github.com/dropoutlab-dev/create-dropoutlab/blob/main/blueprint.md" target="_blank" rel="noopener noreferrer">Blueprint</a></li>
+        <li><a href="https://github.com/dropoutlab-dev/create-dropoutlab/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-label="Community"><h4>Community</h4><ul>
+        <li><a href="https://github.com/dropoutlab-dev/create-dropoutlab/issues" target="_blank" rel="noopener noreferrer">Issues</a></li>
+        <li><a href="https://github.com/dropoutlab-dev/create-dropoutlab/pulls" target="_blank" rel="noopener noreferrer">Pull requests</a></li>
+        <li><a href="https://github.com/dropoutlab-dev/create-dropoutlab/discussions" target="_blank" rel="noopener noreferrer">Discussions</a></li>
+        <li><a href="https://github.com/dropoutlab-dev/create-dropoutlab/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a></li>
+      </ul></nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 DropOutLab · MIT license</span>
+      <span class="foot-status">All systems operational</span>
+    </div>
+  </div>
+</footer>
+
+<!-- scroll CTA -->
+<div class="scroll-cta" id="scrollCta" aria-hidden="true">
+  <button type="button" id="scrollUp" aria-label="Scroll to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+  <div class="sc-div" aria-hidden="true"></div>
+  <button type="button" id="scrollDown" aria-label="Scroll to bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+
+<!-- ⌘K palette -->
+<div class="pal-bg" id="palBg" hidden role="dialog" aria-modal="true" aria-labelledby="palTitle">
+  <div class="palette">
+    <h2 id="palTitle" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search</h2>
+    <div class="pal-input-wrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="pal-input" id="palInput" type="text" placeholder="Search docs… (⌘K)" autocomplete="off" spellcheck="false" aria-controls="palResults" aria-autocomplete="list">
+    </div>
+    <ul class="pal-results" id="palResults" role="listbox"></ul>
+    <div class="pal-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> jump</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ── theme ── */
+const root=document.documentElement,KEY='dl-theme',mq=matchMedia('(prefers-color-scheme:dark)');
+function applyTheme(t){root.setAttribute('data-theme',t);document.getElementById('themeBtn').setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode')}
+applyTheme(root.getAttribute('data-theme')||'light');
+document.getElementById('themeBtn').addEventListener('click',function(){
+  const n=root.getAttribute('data-theme')==='dark'?'light':'dark';
+  applyTheme(n);try{localStorage.setItem(KEY,n)}catch(e){}
+});
+mq.addEventListener('change',function(e){try{if(localStorage.getItem(KEY))return}catch(x){}applyTheme(e.matches?'dark':'light')});
+
+/* ── clipboard ── */
+function copyText(t){
+  if(navigator.clipboard?.writeText)return navigator.clipboard.writeText(t);
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();document.execCommand('copy');a.remove();return Promise.resolve();
+}
+document.querySelectorAll('.copy-btn[data-copy]').forEach(function(b){
+  b.addEventListener('click',function(){
+    copyText(b.dataset.copy).then(function(){b.classList.add('done');setTimeout(function(){b.classList.remove('done')},1500)}).catch(function(){});
+  });
+});
+document.getElementById('copyInstall').addEventListener('click',function(){
+  const cmd=document.querySelector('.pkg-tab[aria-selected="true"]').dataset.cmd;
+  copyText(cmd).then(function(){
+    const btn=document.getElementById('copyInstall');btn.classList.add('done');setTimeout(function(){btn.classList.remove('done')},1500);
+  }).catch(function(){});
+});
+
+/* ── install tabs + typing ── */
+const tabs=[].slice.call(document.querySelectorAll('.pkg-tab')),typed=document.getElementById('typed');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let timer=null;
+function type(cmd,anim){
+  clearTimeout(timer);typed.textContent='';
+  if(!anim||reduced){typed.textContent=cmd;return}
+  let i=0;(function step(){typed.textContent=cmd.slice(0,++i);if(i<cmd.length)timer=setTimeout(step,24)})();
+}
+function selTab(tab,anim){
+  tabs.forEach(function(t){t.setAttribute('aria-selected',String(t===tab));t.tabIndex=t===tab?0:-1});
+  type(tab.dataset.cmd,anim);
+}
+tabs.forEach(function(t,i){
+  t.addEventListener('click',function(){selTab(t,true)});
+  t.addEventListener('keydown',function(e){
+    const n={ArrowRight:tabs[(i+1)%tabs.length],ArrowLeft:tabs[(i-1+tabs.length)%tabs.length],Home:tabs[0],End:tabs[tabs.length-1]}[e.key];
+    if(n){e.preventDefault();n.focus();selTab(n,true)}
+  });
+});
+selTab(document.querySelector('.pkg-tab[aria-selected="true"]'),false);
+
+/* ── accordion (single-open) ── */
+var qsTriggers=[].slice.call(document.querySelectorAll('.qs-trigger'));
+qsTriggers.forEach(function(tr){
+  tr.addEventListener('click',function(){
+    var open=tr.getAttribute('aria-expanded')==='true';
+    qsTriggers.forEach(function(o){
+      o.setAttribute('aria-expanded','false');
+      document.getElementById(o.getAttribute('aria-controls')).classList.remove('open');
+    });
+    if(!open){tr.setAttribute('aria-expanded','true');document.getElementById(tr.getAttribute('aria-controls')).classList.add('open')}
+  });
+});
+
+/* ── mobile menu ── */
+var menu=document.getElementById('mobNav'),mb=document.getElementById('menuBtn');
+mb.addEventListener('click',function(){
+  var o=!menu.classList.contains('open');menu.classList.toggle('open',o);
+  mb.setAttribute('aria-expanded',String(o));mb.setAttribute('aria-label',o?'Close menu':'Open menu');
+});
+document.getElementById('mobNav').addEventListener('click',function(e){if(e.target.tagName==='A'){menu.classList.remove('open');mb.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.classList.contains('open')){menu.classList.remove('open');mb.setAttribute('aria-expanded','false');mb.focus()}});
+
+/* ── scroll CTA ── */
+var cta=document.getElementById('scrollCta'),ticking=false;
+function updCta(){cta.classList.toggle('vis',(scrollY||pageYOffset)>400);cta.setAttribute('aria-hidden',String(!cta.classList.contains('vis')));ticking=false}
+addEventListener('scroll',function(){if(!ticking){requestAnimationFrame(updCta);ticking=true}},{passive:true});
+document.getElementById('scrollUp').addEventListener('click',function(){scrollTo({top:0,behavior:reduced?'auto':'smooth'})});
+document.getElementById('scrollDown').addEventListener('click',function(){scrollTo({top:document.documentElement.scrollHeight,behavior:reduced?'auto':'smooth'})});
+
+/* ── ⌘K palette ── */
+var palBg=document.getElementById('palBg'),palIn=document.getElementById('palInput'),palRes=document.getElementById('palResults');
+var palItems=[
+  {label:'Features',href:'#features',group:'Sections'},
+  {label:'Quick start',href:'#quickstart',group:'Sections'},
+  {label:'Templates',href:'#templates',group:'Sections'},
+  {label:'Philosophy',href:'#philosophy',group:'Sections'},
+  {label:'spa-html template',href:'#templates',group:'Templates'},
+  {label:'react-next template (coming soon)',href:'#templates',group:'Templates'},
+  {label:'npm create dropoutlab@latest',href:'#quickstart',group:'CLI'},
+  {label:'pnpm create dropoutlab',href:'#quickstart',group:'CLI'},
+  {label:'yarn create dropoutlab',href:'#quickstart',group:'CLI'},
+  {label:'bun create dropoutlab',href:'#quickstart',group:'CLI'},
+  {label:'GitHub repository',href:'https://github.com/dropoutlab-dev/create-dropoutlab',group:'Links'},
+  {label:'npm package',href:'https://www.npmjs.com/package/create-dropoutlab',group:'Links'},
+  {label:'Issues',href:'https://github.com/dropoutlab-dev/create-dropoutlab/issues',group:'Links'},
+  {label:'Contributing',href:'https://github.com/dropoutlab-dev/create-dropoutlab/blob/main/CONTRIBUTING.md',group:'Links'},
+];
+var cur=[],sel=0;
+function hl(text,q){if(!q)return document.createTextNode(text);var i=text.toLowerCase().indexOf(q);if(i<0)return document.createTextNode(text);var f=document.createDocumentFragment(),m=document.createElement('mark');m.textContent=text.slice(i,i+q.length);f.append(text.slice(0,i),m,text.slice(i+q.length));return f}
+function paint(){[].slice.call(palRes.children).forEach(function(li,i){i===sel?li.setAttribute('aria-selected','true'):li.removeAttribute('aria-selected')})}
+function render(q){
+  var lq=q.trim().toLowerCase();
+  cur=palItems.filter(function(it){return !lq||(it.label+' '+it.group).toLowerCase().includes(lq)});
+  sel=0;palRes.textContent='';
+  if(!cur.length){var e=document.createElement('li');e.className='empty';e.textContent='No results for "'+q.trim()+'"';palRes.append(e);return}
+  cur.forEach(function(it,i){
+    var li=document.createElement('li');li.setAttribute('role','option');
+    var sp1=document.createElement('span');sp1.append(hl(it.label,lq));
+    var sp2=document.createElement('span');sp2.textContent=it.group;sp2.style.cssText='margin-left:auto;font-size:11px;color:var(--fg-subtle)';
+    li.append(sp1,sp2);
+    li.addEventListener('click',function(){go(it.href)});
+    li.addEventListener('mousemove',function(){if(sel!==i){sel=i;paint()}});
+    palRes.append(li);
+  });paint();
+}
+function go(href){close();if(href.startsWith('#')){var t=document.querySelector(href);if(t){t.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});history.replaceState(null,'',href)}}else{window.open(href,'_blank','noopener,noreferrer')}}
+function open(){palBg.hidden=false;requestAnimationFrame(function(){palIn.value='';render('');palIn.focus()})}
+function close(){palBg.hidden=true}
+palIn.addEventListener('input',function(){render(palIn.value)});
+palIn.addEventListener('keydown',function(e){
+  var n=cur.length;
+  if(e.key==='ArrowDown'&&n){e.preventDefault();sel=(sel+1)%n;paint()}
+  else if(e.key==='ArrowUp'&&n){e.preventDefault();sel=(sel-1+n)%n;paint()}
+  else if(e.key==='Enter'){e.preventDefault();if(cur[sel])go(cur[sel].href)}
+  else if(e.key==='Escape'){e.preventDefault();close()}
+});
+palBg.addEventListener('mousedown',function(e){if(e.target===palBg)close()});
+document.addEventListener('keydown',function(e){
+  var tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||e.target.isContentEditable;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palBg.hidden?open():close()}
+  else if(e.key==='/'&&!typing&&palBg.hidden){e.preventDefault();open()}
+});
+
+})();
+</script>
+</body>
+</html>
