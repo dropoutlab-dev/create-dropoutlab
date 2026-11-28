@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # create-dropoutlab
 
 > Build the foundation once. Configure every project.
@@ -331,8 +330,3 @@ See the `LICENSE` file in the repository.
 ---
 
 *DropOutLab — One foundation. Many projects. Zero unnecessary repetition.*
-=======
-# Project
-
-Placeholder README.
->>>>>>> upstream/main
