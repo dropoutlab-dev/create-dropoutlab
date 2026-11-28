@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Development and test files — not shipped to npm
 test/
 .github/
@@ -10,3 +11,8 @@ SECURITY.md
 .editorconfig
 templates/spa-html/dist/
 templates/spa-html/node_modules/
+=======
+test/
+examples/
+.github/
+>>>>>>> upstream/main

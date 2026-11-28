@@ -1,5 +1,6 @@
 # Changelog
 
+<<<<<<< HEAD
 All notable changes to `create-dropoutlab` are documented here.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
@@ -69,3 +70,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · Versioning: 
 - 7 production build link audit checks
 
 [0.1.0]: https://github.com/shaonkabir8/create-dropoutlab/releases/tag/v0.1.0
+=======
+## [Unreleased]
+>>>>>>> upstream/main

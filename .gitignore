@@ -1,7 +1,12 @@
 node_modules/
 dist/
+<<<<<<< HEAD
 .DS_Store
 *.log
 npm-debug.log*
 templates/spa-html/dist/
 templates/spa-html/node_modules/
+=======
+.env
+*.log
+>>>>>>> upstream/main
