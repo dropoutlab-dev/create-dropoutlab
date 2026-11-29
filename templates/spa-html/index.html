@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self' https://buttondown.com">
+    <link rel="stylesheet" href="./css/main.css">
+    <!-- dropoutlab:head — generated from config.js by `npm run sync`; do not edit by hand -->
+    <title>my-project — Build something people love</title>
+    <meta name="description" content="A fast, accessible documentation landing page — configured from one file.">
+    <meta id="metaThemeColor" name="theme-color" content="#fafafa">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <link rel="canonical" href="https://example.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="my-project">
+    <meta property="og:title" content="my-project — Build something people love">
+    <meta property="og:description" content="A fast, accessible documentation landing page — configured from one file.">
+    <meta property="og:url" content="https://example.com/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:description" content="A fast, accessible documentation landing page — configured from one file.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%278%27%20fill%3D%27%237c5cff%27%2F%3E%3Ctext%20x%3D%2716%27%20y%3D%2722%27%20font-family%3D%27monospace%27%20font-size%3D%2714%27%20font-weight%3D%27700%27%20fill%3D%27%23ffffff%27%20text-anchor%3D%27middle%27%3Emy%3C%2Ftext%3E%3C%2Fsvg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+    <script>(function(){try{var k="my-project-theme",d="system",s=localStorage.getItem(k),m=s||d,dark=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',dark?'dark':'light')}catch(e){}})();</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"my-project","softwareVersion":"1.0.0","applicationCategory":"DeveloperApplication","description":"A fast, accessible documentation landing page — configured from one file.","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/your-name/my-project","url":"https://example.com/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <style id="dropoutlab-tokens">:root{--font:"Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;--mono:"Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--header-h:56px;--rail-w:264px;--container:1200px;--bg:#fafafa;--bg-elev:#ffffff;--fg:#0a0a0a;--fg-muted:#525252;--fg-subtle:#a3a3a3;--border:#e5e5e5;--border-strong:#d4d4d4;--muted:#f3f3f5;--code-bg:#f7f7f8;--accent:#7c5cff;--accent-soft:rgba(124, 92, 255, 0.1);--accent-strong:#6b4fdb;--accent-fg:#131313;--accent-contrast:#ffffff;--success:#16a34a;--danger:#dc2626;--green:#16a34a;--blue:#2563eb;--pink:#ec4899;--brand-a:#7c5cff;--brand-b:#ec4899;}html[data-theme="dark"]{--bg:#08080c;--bg-elev:#0f0f15;--fg:#f5f5f7;--fg-muted:#a1a1aa;--fg-subtle:#71717a;--border:#1e1e26;--border-strong:#2e2e38;--muted:#15151c;--code-bg:#0c0c12;--accent:#8c70ff;--accent-soft:rgba(140, 112, 255, 0.14);--accent-strong:#a38dff;--accent-fg:#fafafa;--accent-contrast:#131313;--success:#4ade80;--danger:#f87171;--green:#4ade80;--blue:#60a5fa;--brand-a:#8c70ff;--brand-b:#f472b6;}</style>
+    <!-- /dropoutlab:head -->
+</head>
+
+<body>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header" id="top">
+        <div class="container nav-shell">
+            <a class="brand" href="#top" data-bind="brand.name" data-bind-attr="aria-label" aria-label="home">
+                <span class="brand-mark" aria-hidden="true" data-bind="brand.mark"></span>
+                <span data-bind="brand.name"></span>
+            </a>
+            <nav class="desktop-nav" aria-label="Main" data-slot="nav"></nav>
+            <div class="nav-actions">
+                <a class="star-badge" data-feature="starBadge" data-bind="links.github" data-bind-attr="href" href="#" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+                        <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                    </svg>
+                    <span aria-hidden="true">★</span>
+                </a>
+                <a class="npm-link" data-feature="npmLink" data-bind="links.npm" data-bind-attr="href" href="#" target="_blank" rel="noopener noreferrer" aria-label="View on npm">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M0 7.5h24v9H12v1.5H6v-1.5H0v-9Zm1.5 1.5v6H4.5v-4.5h1.5v4.5H7.5v-6h-6Zm9 0v6H15v-4.5h-1.5v4.5H12v-6h-1.5Zm7.5 0v6h1.5v-4.5H21v4.5h1.5v-6h-4.5Z" />
+                    </svg>
+                    npm
+                </a>
+                <button class="theme-toggle" data-feature="themeToggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Toggle appearance">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+                <button class="mobile-menu-toggle" data-feature="rail" id="menuToggle" type="button" aria-expanded="false" aria-controls="rail" aria-label="Open documentation navigation">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══════════ HERO ══════════ -->
+    <section class="hero" id="intro">
+        <span class="eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-bind="hero.eyebrow"></span>
+        </span>
+        <h1 class="hero-title" data-bind="hero.title" data-bind-html></h1>
+        <p class="hero-lede" data-bind="hero.lede" data-bind-html></p>
+
+        <div class="terminal" data-feature="terminal" role="region" aria-label="Install command">
+            <div class="terminal-chrome">
+                <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="pkg-tabs" role="tablist" aria-label="Package manager" data-slot="pkg-tabs"></div>
+                <div class="terminal-actions" id="copyWrap">
+                    <button class="icon-btn" id="copyInstall" type="button" aria-label="Copy install command">
+                        <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="9" y="9" width="12" height="12" rx="2" />
+                            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+                        </svg>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                    </button>
+                </div>
+                <span class="visually-hidden" id="copyStatus" role="status" aria-live="polite"></span>
+            </div>
+            <div class="terminal-body" id="terminal-body" role="tabpanel" aria-labelledby="tab-npm" tabindex="0">
+                <span class="prompt" aria-hidden="true"><span class="arrow">➜</span><span class="path">~</span></span>
+                <span class="typed" id="typed"></span><span class="caret" aria-hidden="true"></span>
+            </div>
+        </div>
+
+        <div class="hero-actions" data-slot="hero-actions"></div>
+
+        <button class="agent-copy" data-feature="agentCopy" id="agentCopy" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span data-agent-label data-bind="hero.agent.label"></span>
+        </button>
+    </section>
+
+    <div class="layout" data-rail="on">
+        <div class="rail-backdrop" data-feature="rail" id="railBackdrop" aria-hidden="true"></div>
+
+        <aside class="rail" data-feature="rail" id="rail" aria-label="Documentation navigation">
+            <nav data-slot="rail"></nav>
+        </aside>
+
+        <main id="main" class="content" data-slot="sections"></main>
+    </div>
+
+    <footer class="site-footer" data-slot="footer"></footer>
+
+    <!-- ══════════ ON-SCROLL CTA ══════════ -->
+    <div class="scroll-cta" data-feature="scrollCta" id="scrollCta" aria-hidden="true">
+        <button type="button" class="scroll-up" id="scrollUp" aria-label="Scroll to top" title="Scroll to top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m18 15-6-6-6 6" />
+            </svg>
+        </button>
+        <div class="scroll-cta-divider" aria-hidden="true"></div>
+        <button type="button" class="scroll-down" id="scrollDown" aria-label="Scroll to bottom" title="Scroll to bottom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- ══════════ COMMAND PALETTE ══════════ -->
+    <div class="palette-backdrop" id="paletteBackdrop" hidden>
+        <div class="palette" role="dialog" aria-modal="true" aria-labelledby="paletteTitle">
+            <h2 id="paletteTitle" class="visually-hidden">Search documentation</h2>
+            <div class="palette-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input class="palette-input" id="paletteInput" type="text" data-bind="palette.placeholder" data-bind-attr="placeholder" placeholder="Search docs…" autocomplete="off" spellcheck="false" aria-controls="paletteResults" aria-autocomplete="list">
+            </div>
+            <ul class="palette-results" id="paletteResults" role="listbox"></ul>
+            <div class="palette-foot">
+                <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+                <span><kbd>↵</kbd> Jump</span>
+                <span><kbd>esc</kbd> Close</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+    <noscript><p style="padding:2rem;font-family:system-ui">This page needs JavaScript — content is rendered from <code>config.js</code>.</p></noscript>
+</body>
+
+</html>

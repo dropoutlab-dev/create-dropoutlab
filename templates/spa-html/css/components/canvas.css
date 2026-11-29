@@ -1,0 +1,170 @@
+/* canvas */
+.canvas {
+  position: relative;
+  margin: 20px 0 28px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--brand-a) 14%, transparent), transparent 55%), radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, var(--brand-b) 12%, transparent), transparent 55%), linear-gradient(135deg, #f8f6ff 0%, #fdf7fc 50%, #f2f7ff 100%);
+
+  html[data-theme="dark"] & {
+    border-color: rgba(255, 255, 255, .08);
+    background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--brand-a) 22%, transparent), transparent 55%), radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, var(--brand-b) 16%, transparent), transparent 55%), linear-gradient(135deg, #14121d 0%, #1c1220 50%, #101620 100%);
+  }
+
+  @media (max-width: 767px) {
+    padding: 12px;
+    border-radius: 12px;
+    margin: 16px 0 22px;
+  }
+}
+
+.canvas-window {
+  border-radius: 10px;
+  background: #0d0d12;
+  border: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .3), 0 24px 48px -20px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .02) inset;
+  overflow: hidden;
+
+  @media (max-width: 767px) {
+    border-radius: 8px;
+  }
+}
+
+.canvas-chrome {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  background: rgba(255, 255, 255, .02);
+
+  @media (max-width: 767px) {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+}
+
+.canvas-dots {
+  display: inline-flex;
+  gap: 7px;
+  flex-shrink: 0;
+
+  & span {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: #ff5f57;
+  }
+
+  & span:nth-child(2) {
+    background: #febc2e;
+  }
+
+  & span:nth-child(3) {
+    background: #28c840;
+  }
+
+  @media (max-width: 767px) {
+    & span {
+      width: 9px;
+      height: 9px;
+    }
+  }
+}
+
+.canvas-filename {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: #71717a;
+  letter-spacing: .02em;
+}
+
+.canvas-copy {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: #71717a;
+  transition: background 160ms ease, color 160ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, .08);
+    color: #e4e4e7;
+  }
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  & .check-icon {
+    display: none;
+    color: #4ade80;
+  }
+
+  &.copied .copy-icon {
+    display: none;
+  }
+
+  &.copied .check-icon {
+    display: block;
+  }
+}
+
+.canvas-code {
+  margin: 0;
+  padding: 20px 24px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.75;
+  color: #e4e4e7;
+  background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .15) transparent;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, .15);
+    border-radius: 3px;
+  }
+
+  @media (max-width: 767px) {
+    padding: 16px 18px;
+    font-size: 12px;
+  }
+}
+
+.tok-kw {
+  color: #c792ea;
+}
+
+.tok-str {
+  color: #c3e88d;
+}
+
+.tok-fn {
+  color: #82aaff;
+}
+
+.tok-num {
+  color: #f78c6c;
+}
+
+.tok-op {
+  color: #89ddff;
+}
+
+.tok-com {
+  color: #546e7a;
+  font-style: italic;
+}

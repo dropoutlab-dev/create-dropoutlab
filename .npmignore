@@ -1,3 +1,12 @@
+# Development and test files — not shipped to npm
 test/
-examples/
 .github/
+*.py
+GITHUB_ISSUE.md
+PULL_REQUEST.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+.editorconfig
+templates/spa-html/dist/
+templates/spa-html/node_modules/

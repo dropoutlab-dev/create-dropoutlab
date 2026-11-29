@@ -1,5 +1,58 @@
 {
   "name": "create-dropoutlab",
-  "version": "0.0.0",
-  "private": true
+  "version": "0.1.0",
+  "description": "Scaffold a config-driven DropOutLab project site. npm create dropoutlab@latest",
+  "type": "module",
+  "bin": {
+    "create-dropoutlab": "bin/cli.js",
+    "create-dl": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "test:e2e": "python3 test/e2e/dashboard.py && python3 test/e2e/cli-interactive.py && python3 test/e2e/dist-links.py",
+    "test:all": "npm test && npm run test:e2e",
+    "dev": "cd templates/spa-html && node scripts/dev.mjs --open",
+    "build": "cd templates/spa-html && node scripts/build.mjs",
+    "prepublishOnly": "node scripts/preflight.mjs",
+    "version": "node scripts/stamp-version.mjs && git add -A"
+  },
+  "keywords": [
+    "create",
+    "scaffold",
+    "dropoutlab",
+    "spa",
+    "template",
+    "landing-page",
+    "docs-site",
+    "config-driven",
+    "cli",
+    "starter"
+  ],
+  "author": {
+    "name": "Shaon Kabir",
+    "url": "https://github.com/shaonkabir8"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shaonkabir8/create-dropoutlab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shaonkabir8/create-dropoutlab/issues"
+  },
+  "homepage": "https://github.com/shaonkabir8/create-dropoutlab#readme",
+  "publishConfig": {
+    "access": "public"
+  }
 }

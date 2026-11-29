@@ -1,0 +1,26 @@
+/* callout */
+.callout {
+  display: flex;
+  gap: .6rem;
+  padding: .7rem .9rem;
+  margin: 1rem 0;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: .8rem;
+  color: var(--fg-muted);
+
+  & .ic {
+    flex-shrink: 0;
+    font-size: .9rem;
+  }
+
+  & strong {
+    color: var(--fg);
+  }
+
+  & code {
+    font-size: .82em;
+  }
+}

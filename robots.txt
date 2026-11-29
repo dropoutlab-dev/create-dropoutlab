@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shaonkabir8.github.io/create-dropoutlab/sitemap.xml

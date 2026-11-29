@@ -1,0 +1,14 @@
+{
+  "name": "my-project",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Config-driven SPA HTML site",
+  "scripts": {
+    "dev": "node scripts/dev.mjs --open",
+    "sync": "node scripts/sync.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/dev.mjs --dir dist --no-save"
+  },
+  "engines": { "node": ">=20" }
+}

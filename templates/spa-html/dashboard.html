@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DropOutLab dashboard</title>
+<link rel="stylesheet" href="./css/tokens.css">
+<link rel="stylesheet" href="./css/base.css">
+<style id="dash-tokens"></style>
+<style>
+/* Dashboard UI — SCSS-style native nesting, driven by the same design tokens as the site. */
+body { height: 100vh; display: grid; grid-template-rows: auto 1fr; overflow: hidden; font-size: 14px; }
+
+.bar {
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+  border-bottom: 1px solid var(--border); background: var(--bg-elev);
+  h1 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+  .mark { width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, var(--brand-a), var(--brand-b)); }
+  .grow { flex: 1; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--fg-muted); &.ok { color: var(--success); border-color: color-mix(in oklab, var(--success) 40%, var(--border)); } &.dirty { color: var(--accent); border-color: var(--accent); } }
+}
+.btn {
+  font: inherit; font-size: 13px; padding: 6px 12px; border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--fg);
+  &:hover:not(:disabled) { border-color: var(--accent); }
+  &:disabled { opacity: .4; cursor: default; }
+  &.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+  &.sm { padding: 2px 8px; font-size: 12px; }
+  &.danger:hover { border-color: var(--danger); color: var(--danger); }
+}
+.seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden;
+  button { font: inherit; font-size: 12px; padding: 5px 10px; border: 0; background: transparent; color: var(--fg-muted); cursor: pointer; &[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); } } }
+
+main { display: grid; grid-template-columns: 190px minmax(340px, 480px) minmax(0, 1fr); min-height: 0; }
+nav.tabs { border-right: 1px solid var(--border); padding: 12px 8px; overflow: auto; background: var(--bg-elev);
+  button { display: flex; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--radius-sm); border: 0; background: none; color: var(--fg-muted); font: inherit; cursor: pointer;
+    &:hover { background: var(--muted); }
+    &[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; } } }
+#panel { overflow: auto; padding: 16px; border-right: 1px solid var(--border); }
+.stage { background: color-mix(in oklab, var(--muted) 70%, var(--bg)); display: grid; place-items: stretch center; padding: 12px; min-width: 0;
+  iframe { width: 100%; height: 100%; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg); transition: width var(--spring); } }
+
+/* form */
+.f { display: grid; gap: 4px; margin: 0 0 12px;
+  > .lbl { font-size: 12px; font-weight: 600; color: var(--fg-muted); display: flex; gap: 6px; align-items: baseline; code { font-size: 10px; color: var(--fg-subtle); background: none; padding: 0; border: 0; } }
+  .hint { font-size: 11.5px; color: var(--fg-subtle); }
+  input[type=text], input[type=number], textarea, select {
+    width: 100%; font: inherit; padding: 7px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--fg);
+    &:focus { outline: 2px solid var(--accent); outline-offset: -1px; } }
+  textarea { min-height: 70px; resize: vertical; &.mono { font-family: var(--mono); font-size: 12px; min-height: 120px; tab-size: 2; white-space: pre; } }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input[type=color] { width: 36px; height: 32px; padding: 0; border: 1px solid var(--border-strong); border-radius: 6px; background: none; cursor: pointer; flex: none; }
+  .sw { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border-strong); flex: none; }
+}
+.tog { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin: 0 0 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); cursor: pointer;
+  input { appearance: none; width: 34px; height: 20px; border-radius: 999px; background: var(--border-strong); position: relative; cursor: pointer; transition: background var(--transition);
+    &::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform var(--transition); }
+    &:checked { background: var(--accent); &::after { transform: translateX(14px); } } } }
+details.grp { margin: 0 0 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-elev);
+  > summary { cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 13px; list-style: none; display: flex; gap: 8px; align-items: center; &::before { content: "▸"; color: var(--fg-subtle); transition: transform var(--transition); } }
+  &[open] > summary::before { transform: rotate(90deg); }
+  > .body { padding: 4px 12px 2px; border-top: 1px solid var(--border); padding-top: 12px; }
+  &.item > summary { .n { color: var(--fg-subtle); font-weight: 400; } .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ops { display: flex; gap: 4px; } }
+  &.grid > .body { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+}
+.cells { display: flex; gap: 6px; margin-bottom: 6px; input { flex: 1; min-width: 0; } }
+.addrow { display: flex; gap: 8px; margin: 0 0 14px; align-items: center; }
+.empty { color: var(--fg-subtle); font-size: 12px; margin: 0 0 10px; }
+.pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--muted); color: var(--fg-muted); }
+pre.src { font-family: var(--mono); font-size: 11.5px; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; overflow: auto; max-height: 60vh; }
+#toast { position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 20px); opacity: 0; padding: 9px 14px; border-radius: 10px; background: var(--fg); color: var(--bg); transition: .2s; pointer-events: none; z-index: 9;
+  &.show { opacity: 1; transform: translate(-50%, 0); } }
+.raw { width: 100%; min-height: 55vh; font-family: var(--mono); font-size: 12px; padding: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--code-bg); color: var(--fg); resize: vertical; tab-size: 2; white-space: pre; }
+.banner.err { background: color-mix(in oklab, var(--danger) 12%, var(--bg)); color: var(--danger); display: block; ul { margin: 4px 0 0; padding-left: 18px; } }
+.badge.bad { color: var(--danger); border-color: var(--danger); }
+.banner { padding: 8px 16px; background: var(--accent-soft); color: var(--accent); display: flex; gap: 10px; align-items: center; }
+
+@media (max-width: 1100px) { main { grid-template-columns: 150px 1fr; } .stage { display: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1><span class="mark"></span>DropOutLab dashboard</h1>
+  <span class="badge" id="conn">checking…</span><span class="badge" id="dirty" hidden>unsaved</span><span class="badge ok" id="valid">valid</span>
+  <span class="grow"></span>
+  <span class="seg" id="devices"><button data-w="100%" aria-pressed="true">Desktop</button><button data-w="820px" aria-pressed="false">Tablet</button><button data-w="390px" aria-pressed="false">Mobile</button></span>
+  <button class="btn" id="previewTheme" title="Toggle preview light/dark">◐</button>
+  <button class="btn" id="undo" disabled>↶</button><button class="btn" id="redo" disabled>↷</button>
+  <button class="btn" id="reset">Reset</button>
+  <button class="btn" id="download">Download</button>
+  <button class="btn primary" id="save">Save <small>⌘S</small></button>
+</header>
+<div id="problems" class="banner err" role="alert" hidden></div>
+<div id="restore" class="banner" hidden>Unsaved draft found. <button class="btn sm" id="restoreYes">Restore</button><button class="btn sm" id="restoreNo">Discard</button></div>
+<main>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Config sections"></nav>
+  <section id="panel" role="tabpanel"></section>
+  <div class="stage"><iframe id="frame" src="./index.html?preview=1" title="Live preview"></iframe></div>
+</main>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import saved0 from './config.js';
+import { tokensCss } from './js/head.js';
+import { validateConfig } from './js/validate.js';
+
+/* ───────── state ───────── */
+const $ = (s) => document.querySelector(s);
+const clone = (o) => structuredClone(o);
+const getAt = (o, p) => p.reduce((a, k) => a?.[k], o);
+let saved = clone(saved0), draft = clone(saved0), tab = 'site', dev = false;
+const hist = [JSON.stringify(draft)]; let hi = 0;
+const openSet = new Set(['sections.0']);
+const DRAFT_KEY = 'dropoutlab-draft:' + (saved0.hero?.install?.package || saved0.site?.name || 'project');   // per project: localhost ports get reused
+
+/* ───────── tiny DOM helper ───────── */
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...kids.flat().filter((x) => x != null && x !== false));
+  return e;
+}
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); };
+
+/* ───────── schema-lite: labels, hints, enums ───────── */
+const TABS = [
+  { id: 'site', label: '◎ Site & SEO', keys: ['site'] },
+  { id: 'identity', label: '✦ Brand & nav', keys: ['brand', 'links', 'nav'] },
+  { id: 'hero', label: '⌂ Hero', keys: ['hero'] },
+  { id: 'sections', label: '☰ Sections', keys: ['sections'] },
+  { id: 'footer', label: '▁ Footer & palette', keys: ['footer', 'palette'] },
+  { id: 'features', label: '⚑ Features', keys: ['features'] },
+  { id: 'theme', label: '◐ Theme (CSS)', keys: ['theme'] },
+  { id: 'code', label: '⌥ Custom CSS / JS', keys: ['custom'] },
+  { id: 'source', label: '{} config.js', keys: [] },
+];
+const HINTS = {
+  'site.title': 'Browser tab + og:title. Baked into index.html on Save.',
+  'site.url': 'Canonical URL, sitemap, robots.',
+  'hero.lede': 'HTML allowed.',
+  'hero.install.package': 'Replaces {pkg} in every command.',
+  'sections.*.id': 'Anchor (#id). Keep unique, lowercase.',
+  'sections.*.rail': 'Sidebar + ⌘K entry: group heading and link label.',
+  'sections.*.enabled': 'Untick to hide without deleting.',
+  'theme.defaultMode': 'system · light · dark',
+  'theme.googleFontsUrl': 'Needs Save (stylesheet link lives in the baked head).',
+  'custom.css': 'Applied live in the preview. Saved into config.js.',
+  'custom.js': 'Runs on page load in production. In the preview use “Run JS”.',
+};
+const ENUMS = (path, key) => {
+  if (key === 'variant') return ['primary', 'secondary'];
+  if (key === 'defaultMode') return ['system', 'light', 'dark'];
+  if (key === 'icon' && path.includes('socials')) return ['github', 'npm', 'discussions', 'mail', 'link', 'rss'];
+  if (path.join('.') === 'hero.install.default') return (draft.hero.install.managers || []).map((m) => m.id);
+  if (key === 'type' && path[0] === 'hero') return null;
+  return null;
+};
+const BIG = /^(code|css|js|text|lede|html|prompt|bottomHtml|description|ogDescription|tagline|value|delivery|lead|intro|title)$/;
+const MONO = /^(code|css|js|cmd|value|jsLd)$/;
+const label = (k) => String(k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const hint = (path) => HINTS[path.map((p) => (typeof p === 'number' ? '*' : p)).join('.')];
+const strip = (s) => String(s ?? '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+const summary = (it, i) => strip(it?.title || it?.label || it?.name || it?.id || it?.type || (typeof it === 'string' ? it : '')).slice(0, 48) || `#${i + 1}`;
+const isColor = (v) => /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v);
+const looksCss = (v) => /^(#|rgba?\(|hsla?\(|color-mix)/i.test(v);
+
+/* ───────── mutations ───────── */
+function setAt(path, value) { getAt(draft, path.slice(0, -1))[path.at(-1)] = value; touched(); }
+function touched(structural = false) {
+  fixTables(draft);
+  const s = JSON.stringify(draft);
+  if (s !== hist[hi]) {
+    clearTimeout(touched.t);
+    touched.t = setTimeout(() => { hist.splice(hi + 1); hist.push(s); hi = hist.length - 1; if (hist.length > 100) { hist.shift(); hi--; } syncBar(); }, 350);
+  }
+  try { localStorage.setItem(DRAFT_KEY, s); } catch {}
+  syncBar(); preview(); $('#dash-tokens').textContent = tokensCss(draft.theme);
+  if (structural) renderPanel();
+}
+/* keep table rows as wide as their columns */
+function fixTables(o) {
+  if (Array.isArray(o)) return o.forEach(fixTables);
+  if (o && typeof o === 'object') {
+    if (Array.isArray(o.columns) && Array.isArray(o.rows)) o.rows = o.rows.map((r) => Array.from({ length: o.columns.length }, (_, i) => r[i] ?? ''));
+    Object.values(o).forEach(fixTables);
+  }
+}
+const dirty = () => JSON.stringify(draft) !== JSON.stringify(saved);
+function syncValidity() {
+  const r = validateConfig(draft), box = $('#problems'), badge = $('#valid');
+  badge.textContent = r.ok ? 'valid' : `${r.errors.length} error${r.errors.length > 1 ? 's' : ''}`;
+  badge.classList.toggle('ok', r.ok); badge.classList.toggle('bad', !r.ok);
+  box.hidden = r.ok;
+  box.replaceChildren(...(r.ok ? [] : [h('strong', {}, 'Fix before saving:'), h('ul', {}, ...r.errors.slice(0, 8).map((e) => h('li', {}, h('code', {}, e.path), ' — ', e.message)))]));
+  return r;
+}
+function syncBar() {
+  syncValidity();
+  $('#dirty').hidden = !dirty();
+  $('#undo').disabled = hi === 0 && JSON.stringify(draft) === hist[0];
+  $('#redo').disabled = hi >= hist.length - 1;
+}
+
+/* ───────── field renderers ───────── */
+function wrap(path, key, control, extra) {
+  const hn = hint(path);
+  return h('div', { class: 'f' }, h('span', { class: 'lbl' }, label(key), h('code', {}, path.join('.'))), control, extra, hn && h('span', { class: 'hint' }, hn));
+}
+function strField(path, key, v) {
+  const en = ENUMS(path, key);
+  if (en) return wrap(path, key, h('select', { onchange: (e) => setAt(path, e.target.value) }, en.map((o) => h('option', { value: o, selected: o === v }, o))));
+  if (key === 'type' && path[0] === 'sections') return wrap(path, key, h('span', { class: 'pill' }, v));
+  if (isColor(v)) {
+    const txt = h('input', { type: 'text', value: v });
+    const col = h('input', { type: 'color', value: v.length === 7 ? v : '#000000' });
+    col.oninput = () => { txt.value = col.value; setAt(path, col.value); };
+    txt.oninput = () => { setAt(path, txt.value); if (/^#[0-9a-f]{6}$/i.test(txt.value)) col.value = txt.value; };
+    return wrap(path, key, h('div', { class: 'row' }, col, txt));
+  }
+  if (looksCss(v) && path[0] === 'theme') {
+    const sw = h('span', { class: 'sw', style: `background:${v}` });
+    return wrap(path, key, h('div', { class: 'row' }, sw, h('input', { type: 'text', value: v, oninput: (e) => { setAt(path, e.target.value); sw.style.background = e.target.value; } })));
+  }
+  if (v.length > 70 || v.includes('\n') || BIG.test(key)) {
+    const ta = h('textarea', { class: MONO.test(key) ? 'mono' : '', spellcheck: false, oninput: (e) => setAt(path, e.target.value) });
+    ta.value = v; if (!MONO.test(key) && !v.includes('\n')) ta.style.minHeight = '56px';
+    return wrap(path, key, ta);
+  }
+  return wrap(path, key, h('input', { type: 'text', value: v, oninput: (e) => setAt(path, e.target.value) }));
+}
+const numField = (path, key, v) => wrap(path, key, h('input', { type: 'number', value: v, oninput: (e) => setAt(path, Number(e.target.value)) }));
+function boolField(path, key, v) {
+  return h('label', { class: 'tog' }, h('span', {}, label(key), ' ', h('code', {}, path.join('.'))), h('input', { type: 'checkbox', checked: v, onchange: (e) => setAt(path, e.target.checked) }));
+}
+
+function arrField(path, key, arr) {
+  const box = h('div', {});
+  const primitives = arr.every((x) => typeof x !== 'object' || x === null);
+  const redraw = () => touched(true);
+  const op = (fn) => (e) => { e.preventDefault(); e.stopPropagation(); fn(); redraw(); };
+  const lbl = path.length ? h('div', { class: 'lbl f' }, h('span', { class: 'lbl' }, label(key), ' ', h('span', { class: 'pill' }, arr.length))) : null;
+  lbl && box.append(lbl);
+  if (!arr.length) box.append(h('p', { class: 'empty' }, 'Empty.'));
+
+  if (primitives) {
+    arr.forEach((v, i) => box.append(h('div', { class: 'cells' },
+      h('input', { type: 'text', value: v ?? '', oninput: (e) => setAt([...path, i], e.target.value) }),
+      h('button', { class: 'btn sm danger', title: 'Remove', onclick: op(() => arr.splice(i, 1)) }, '✕'))));
+    box.append(h('div', { class: 'addrow' }, h('button', { class: 'btn sm', onclick: op(() => arr.push('')) }, '+ Add')));
+    return box;
+  }
+  arr.forEach((it, i) => {
+    const p = [...path, i], id = p.join('.');
+    if (Array.isArray(it)) {      // table row → inline cells
+      box.append(h('div', { class: 'cells' }, ...it.map((c, j) => h('input', { type: 'text', value: c, oninput: (e) => setAt([...p, j], e.target.value) })),
+        h('button', { class: 'btn sm danger', onclick: op(() => arr.splice(i, 1)) }, '✕')));
+      return;
+    }
+    const d = h('details', { class: 'grp item', open: openSet.has(id) },
+      h('summary', {}, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('span', { class: 't' }, summary(it, i)), it.type && path[0] === 'sections' ? h('span', { class: 'pill' }, it.type) : null,
+        h('span', { class: 'ops' },
+          h('button', { class: 'btn sm', title: 'Up', disabled: i === 0, onclick: op(() => [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]) }, '↑'),
+          h('button', { class: 'btn sm', title: 'Down', disabled: i === arr.length - 1, onclick: op(() => [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]) }, '↓'),
+          h('button', { class: 'btn sm', title: 'Duplicate', onclick: op(() => { const c = clone(it); if (c.id) c.id = uniqueId(c.id); arr.splice(i + 1, 0, c); }) }, '⎘'),
+          h('button', { class: 'btn sm danger', title: 'Delete', onclick: op(() => arr.splice(i, 1)) }, '✕'))),
+      h('div', { class: 'body' }, ...objectFields(p, it)));
+    d.addEventListener('toggle', () => (d.open ? openSet.add(id) : openSet.delete(id)));
+    box.append(d);
+  });
+  if (path[0] === 'sections' && path.length === 1) box.append(sectionAdder(arr));
+  else if (arr.length) box.append(h('div', { class: 'addrow' }, h('button', { class: 'btn sm', onclick: op(() => arr.push(Array.isArray(arr.at(-1)) ? arr.at(-1).map(() => '') : clone(arr.at(-1)))) }, '+ Add')));
+  else box.append(h('div', { class: 'addrow' }, h('button', { class: 'btn sm', onclick: op(() => arr.push('')) }, '+ Add')));
+  return box;
+}
+const uniqueId = (base) => { const ids = new Set(draft.sections.map((s) => s.id)); let n = 2; while (ids.has(`${base}-${n}`)) n++; return `${base}-${n}`; };
+
+const PRESETS = {
+  features: { type: 'features', rail: { group: 'Docs', label: 'Features' }, meta: '00 · Section', title: 'Features', lead: '', items: [{ icon: '✨', title: 'Item', text: 'Describe it.' }] },
+  accordion: { type: 'accordion', rail: { group: 'Docs', label: 'Examples' }, meta: '00 · Section', title: 'Examples', lead: '', items: [{ title: 'Example', desc: 'short note', filename: 'index.js', code: "console.log('hello');" }] },
+  table: { type: 'table', rail: { group: 'Docs', label: 'Table' }, meta: '00 · Section', title: 'Table', lead: '', columns: ['Name', 'Description'], rows: [['name', 'what it does']] },
+  prose: { type: 'prose', rail: { group: 'Docs', label: 'Guide' }, meta: '00 · Section', title: 'Guide', blocks: [{ type: 'paragraph', text: 'Write here.' }] },
+  links: { type: 'links', rail: { group: 'Docs', label: 'Links' }, meta: '00 · Section', title: 'Links', lead: '', items: [{ icon: '🔗', label: 'Link', href: 'https://example.com' }] },
+  cards: { type: 'cards', rail: { group: 'Docs', label: 'Cards' }, meta: '00 · Section', title: 'Cards', lead: '', items: [{ name: 'item', status: 'ok', delivery: '', value: '' }] },
+  newsletter: { type: 'newsletter', rail: { group: 'Community', label: 'Newsletter' }, meta: '00 · Newsletter', title: 'Newsletter', lead: '', card: { title: 'Subscribe', text: '', placeholder: 'you@example.com', button: 'Subscribe', buttondownUsername: '', action: '', demoMessage: 'Demo only.', pendingMessage: 'Opening…', trust: ['No spam'] } },
+};
+function sectionAdder(arr) {
+  const sel = h('select', { style: 'width:auto' }, Object.keys(PRESETS).map((t) => h('option', { value: t }, t)));
+  return h('div', { class: 'addrow' }, sel, h('button', { class: 'btn sm', onclick: () => {
+    const t = sel.value, s = { id: uniqueId(t), ...clone(PRESETS[t]) };
+    arr.push(s); openSet.add(`sections.${arr.length - 1}`); touched(true);
+  } }, '+ Add section'));
+}
+
+function objectFields(path, obj) {
+  const out = [];
+  if (path[0] === 'sections' && path.length === 2) {         // visibility switch up front
+    out.push(boolField([...path, 'enabled'], 'enabled (visible)', obj.enabled !== false));
+  }
+  const grid = path[0] === 'theme' && ['light', 'dark', 'shared'].includes(path[1]) && path.length === 2;
+  for (const [k, v] of Object.entries(obj)) out.push(node([...path, k], k, v));
+  return grid ? [h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:0 12px' }, ...out)] : out;
+}
+function node(path, key, v) {
+  if (Array.isArray(v)) return arrField(path, key, v);
+  if (v && typeof v === 'object') {
+    const id = path.join('.');
+    const d = h('details', { class: 'grp', open: openSet.has(id) || path.length <= 1 }, h('summary', {}, label(key)), h('div', { class: 'body' }, ...objectFields(path, v)));
+    d.addEventListener('toggle', () => (d.open ? openSet.add(id) : openSet.delete(id)));
+    return d;
+  }
+  if (typeof v === 'boolean') return boolField(path, key, v);
+  if (typeof v === 'number') return numField(path, key, v);
+  return strField(path, key, v ?? '');
+}
+
+/* ───────── panels ───────── */
+function renderTabs() {
+  const known = new Set(TABS.flatMap((t) => t.keys));
+  const extra = Object.keys(draft).filter((k) => !known.has(k));
+  const all = extra.length ? [...TABS.slice(0, -1), { id: 'other', label: '… Other', keys: extra }, TABS.at(-1)] : TABS;
+  const nav = $('#tabs'); nav.replaceChildren(...all.map((t) => h('button', { role: 'tab', 'aria-selected': t.id === tab, onclick: () => { tab = t.id; renderTabs(); renderPanel(); } }, t.label)));
+  return all;
+}
+const serialize = (cfg) => `/** config.js — written by dashboard.html. Edit freely; see README. */\nexport default ${JSON.stringify(cfg, null, 2).replace(/^(\s*)"([A-Za-z_$][\w$]*)":/gm, '$1$2:')};\n`;
+function renderPanel() {
+  const panel = $('#panel'), top = panel.scrollTop;
+  const t = renderTabs().find((x) => x.id === tab) || TABS[0];
+  if (t.id === 'source') {
+    const ta = h('textarea', { class: 'raw', spellcheck: false, 'aria-label': 'Raw config.js' }); ta.value = serialize(draft);
+    const msg = h('p', { class: 'hint' }, 'Edit as JavaScript, then Apply. Code in this box runs in the dashboard (it is your own config).');
+    const apply = async () => {
+      let url;
+      try {
+        url = URL.createObjectURL(new Blob([ta.value], { type: 'text/javascript' }));
+        const m = await import(url);
+        if (!m.default || typeof m.default !== 'object') throw new Error('config.js must `export default { … }`');
+        draft = clone(m.default); touched(true); toast('Applied raw config');
+      } catch (e) { msg.textContent = 'Error: ' + e.message; msg.style.color = 'var(--danger)'; }
+      finally { url && URL.revokeObjectURL(url); }
+    };
+    panel.replaceChildren(h('div', { class: 'addrow' }, h('button', { class: 'btn primary', onclick: apply }, 'Apply'), h('button', { class: 'btn', onclick: () => navigator.clipboard.writeText(ta.value).then(() => toast('Copied config.js')) }, 'Copy'), h('button', { class: 'btn', onclick: download }, 'Download')), ta, msg);
+    return;
+  }
+  const kids = [];
+  for (const k of t.keys) if (k in draft) kids.push(node([k], k, draft[k]));
+  if (t.id === 'code') kids.push(h('div', { class: 'addrow' }, h('button', { class: 'btn primary', onclick: () => { preview(true); toast('JS executed in preview'); } }, '▶ Run JS in preview')));
+  panel.replaceChildren(...kids); panel.scrollTop = top;
+}
+
+/* ───────── preview bridge ───────── */
+const frame = $('#frame');
+let ready = false;
+function preview(runJs = false) {
+  if (!ready) return;
+  clearTimeout(preview.t);
+  preview.t = setTimeout(() => frame.contentWindow.postMessage({ type: 'dropoutlab:config', config: draft, runJs }, location.origin), runJs ? 0 : 60);
+}
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'dropoutlab:ready') { ready = true; preview(); } });
+frame.addEventListener('load', () => { ready = true; preview(); });
+$('#devices').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  [...$('#devices').children].forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  frame.style.width = b.dataset.w;
+});
+$('#previewTheme').onclick = () => frame.contentDocument?.getElementById('themeToggle')?.click();
+
+/* ───────── save / download / history ───────── */
+function download() {
+  const a = h('a', { href: URL.createObjectURL(new Blob([serialize(draft)], { type: 'text/javascript' })), download: 'config.js' });
+  a.click(); URL.revokeObjectURL(a.href); toast('config.js downloaded — drop it in the project root');
+}
+async function save() {
+  const v = validateConfig(draft);
+  if (!v.ok) return toast(`Cannot save: ${v.errors[0].path} — ${v.errors[0].message}`);
+  if (!dev) return download();
+  try {
+    const r = await fetch('/__dropoutlab/save', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dropoutlab-Dev': '1' }, body: JSON.stringify(draft) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    saved = clone(draft); try { localStorage.removeItem(DRAFT_KEY); } catch {}
+    syncBar(); toast('Saved config.js · head, robots, sitemap synced');
+  } catch (e) { toast('Save failed: ' + e.message); }
+}
+function jump(i) { hi = Math.max(0, Math.min(hist.length - 1, i)); draft = JSON.parse(hist[hi]); touched.t && clearTimeout(touched.t); renderPanel(); preview(); syncBar(); $('#dash-tokens').textContent = tokensCss(draft.theme); }
+$('#save').onclick = save; $('#download').onclick = download;
+$('#undo').onclick = () => { if (JSON.stringify(draft) !== hist[hi]) jump(hi); else jump(hi - 1); };
+$('#redo').onclick = () => jump(hi + 1);
+$('#reset').onclick = () => { if (!dirty() || confirm('Discard all unsaved changes?')) { draft = clone(saved); hist.length = 0; hist.push(JSON.stringify(draft)); hi = 0; try { localStorage.removeItem(DRAFT_KEY); } catch {} renderPanel(); preview(); syncBar(); } };
+addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); e.shiftKey ? $('#redo').click() : $('#undo').click(); }
+});
+addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ───────── boot ───────── */
+(async () => {
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  try { const r = await (await fetch('/__dropoutlab/ping')).json(); dev = !!r.save; } catch {}
+  const c = $('#conn'); c.textContent = dev ? '● dev server · Save writes config.js' : '○ offline · Save downloads config.js'; c.classList.toggle('ok', dev);
+  let draftRaw = null; try { draftRaw = localStorage.getItem(DRAFT_KEY); } catch {}
+  if (draftRaw && draftRaw !== JSON.stringify(saved)) {
+    $('#restore').hidden = false;
+    $('#restoreYes').onclick = () => { draft = JSON.parse(draftRaw); hist[0] = JSON.stringify(draft); $('#restore').hidden = true; renderPanel(); preview(); syncBar(); $('#dash-tokens').textContent = tokensCss(draft.theme); };
+    $('#restoreNo').onclick = () => { $('#restore').hidden = true; try { localStorage.removeItem(DRAFT_KEY); } catch {} };
+  }
+  $('#dash-tokens').textContent = tokensCss(draft.theme);
+  renderPanel(); syncBar();
+})();
+</script>
+</body>
+</html>

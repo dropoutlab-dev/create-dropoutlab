@@ -1,0 +1,7 @@
+# GitHub Pages configuration
+# Serves docs/ as the site root at:
+# https://dropoutlab-dev.github.io/create-dropoutlab/
+
+# Disable Jekyll processing — we ship raw HTML
+# Jekyll would otherwise try to process {{ }} in the config.js snippets
+plugins: []
